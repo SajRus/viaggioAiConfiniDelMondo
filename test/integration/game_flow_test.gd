@@ -54,6 +54,17 @@ func test_game_starts_with_the_player_on_the_ground() -> void:
 	assert_int(_world.chunk_nodes().size()).is_equal(256)
 
 
+func test_no_dragon_wakes_in_creative() -> void:
+	var arena: DragonArena = _runner.scene().get_node("DragonArena")
+	var center: Vector3i = _world.arena_center()
+
+	_player.teleport(Vector3(center.x + 0.5, center.y + 1.0, center.z + 0.5))
+	await _settle()
+
+	assert_object(arena.dragon).is_null()
+	assert_array(get_tree().get_nodes_in_group(Boss.GROUP)).is_empty()
+
+
 func test_breaking_a_block_updates_data_mesh_and_collision() -> void:
 	await _look_down()
 	var cell: Vector3i = _interaction.target.block
