@@ -163,6 +163,23 @@ func test_long_fall_at_top_speed_does_not_pass_through_the_floor() -> void:
 	assert_bool(_entered_block).is_false()
 
 
+func test_a_push_knocks_the_player_back_and_fades() -> void:
+	await _build_and_spawn(Vector3(8.5, FLOOR_TOP + 0.1, 8.5))
+	await _run_ticks(10)
+
+	_player.push(Vector3(-9.0, 6.0, 0.0))
+	await _run_ticks(5)
+	var lifted: float = _player.global_position.y
+	await _run_ticks(85)
+
+	assert_float(lifted).is_greater(FLOOR_TOP + 0.3)
+	# The push fades in half a second: about 2.25 blocks.
+	assert_float(_player.global_position.x).is_between(5.5, 7.0)
+	assert_float(_player.global_position.y).is_equal_approx(FLOOR_TOP, 0.02)
+	assert_float(_player.velocity.x).is_equal(0.0)
+	assert_bool(_entered_block).is_false()
+
+
 func test_landing_reports_the_height_fallen() -> void:
 	var falls: Array[float] = []
 	_player.landed.connect(func(height: float) -> void: falls.append(height))

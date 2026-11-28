@@ -307,6 +307,10 @@ Il viaggio esiste solo nei mondi creati dopo la 5b: i mondi salvati prima conten
 - 60 punti salute. È fatto di cubi colorati, in attesa di un modello vero.
 - Ciclo: vola in cerchio sopra l'arena, scende in picchiata verso il giocatore, resta a terra 3 secondi e riprende il volo. Si può colpire solo mentre è a terra.
 - Vola solo sopra l'arena, che è aperta: non deve evitare blocchi. I blocchi che il giocatore costruisce sull'arena non lo fermano.
+- Si sveglia, in sopravvivenza, quando il giocatore sta su un blocco di pietra dell'arena dentro il quadrato dell'arena. Nei mondi senza arena non compare mai. Sveglio, resta finché non è sconfitto: se il giocatore esce dall'arena, il drago continua il ciclo e atterra nel punto dell'arena più vicino a lui.
+- Vola in cerchio con raggio 6 a 12 blocchi sopra l'arena per 6 secondi, scende in picchiata a 16 blocchi al secondo e risale a 8. La picchiata punta i piedi del giocatore, tenuti ad almeno 2 blocchi dal bordo dell'arena, e lo colpisce al massimo una volta: 4 danni e una spinta di 9 blocchi al secondo in orizzontale e 6 verso l'alto. Da terra si colpisce una scatola di 3,6 × 2,2 × 3,6 blocchi.
+- Se il giocatore muore, il drago sparisce: risalendo sull'arena si sveglia di nuovo a piena salute.
+- Sconfitto, il drago non ricompare e la Gemma del Confine entra nell'inventario. Se l'inventario è pieno, la gemma aspetta ed entra appena si libera un posto. Fino alla sezione `TRIP` del salvataggio la sconfitta non si salva: ricaricando, il drago si sveglia di nuovo.
 
 ### Portatore di mondi (RF-24)
 

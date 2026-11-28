@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://src/ui/health_view.gd" id="7_health"]
 [ext_resource type="Script" path="res://src/ui/inventory_view.gd" id="8_inventory"]
 [ext_resource type="PackedScene" path="res://src/ui/death_screen.tscn" id="9_death"]
+[ext_resource type="Script" path="res://src/survival/dragon_arena.gd" id="10_arena"]
 
 [sub_resource type="StandardMaterial3D" id="Material_atlas"]
 transparency = 2
@@ -43,6 +44,9 @@ shadow_enabled = true
 environment = SubResource("Environment_day")
 
 [node name="Player" parent="." instance=ExtResource("5_player")]
+
+[node name="DragonArena" type="Node3D" parent="."]
+script = ExtResource("10_arena")
 
 [node name="Hud" type="CanvasLayer" parent="."]
 

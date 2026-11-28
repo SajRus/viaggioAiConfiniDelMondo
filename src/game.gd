@@ -17,6 +17,7 @@ var _session: WorldSave
 @onready var _pause: PauseMenu = $PauseLayer/Pause
 @onready var _inventory_view: InventoryView = $InventoryLayer/Inventory
 @onready var _death: DeathScreen = $DeathLayer/Death
+@onready var _arena: DragonArena = $DragonArena
 
 
 func _ready() -> void:
@@ -61,10 +62,13 @@ func _setup_survival() -> void:
 	health.died.connect(_on_died)
 	_death.respawn_requested.connect(_on_respawn_requested)
 	_player.landed.connect(_on_player_landed)
+	_arena.hit_player.connect(_on_boss_hit)
 
 
 func _on_world_loaded() -> void:
 	_interaction.setup(_world.data, _world.manager)
+	if is_survival():
+		_arena.setup(_world.data, _world.arena_center(), TerrainGenerator.ARENA_HALF, inventory, _player)
 	_player.teleport(_session.player_position if _session.has_player_position else _world.spawn_point())
 	_player.process_mode = Node.PROCESS_MODE_INHERIT
 	_player.human_controlled = true
@@ -81,6 +85,13 @@ func _on_player_landed(fall_height: float) -> void:
 	health.damage(Health.fall_damage(fall_height))
 
 
+func _on_boss_hit(damage: int, push: Vector3) -> void:
+	if health.is_dead():
+		return
+	_player.push(push)
+	health.damage(damage)
+
+
 func _on_died() -> void:
 	_interaction.release_break()
 	_pause.enabled = false
@@ -90,6 +101,7 @@ func _on_died() -> void:
 
 func _on_respawn_requested() -> void:
 	health.restore()
+	_arena.calm()
 	_player.teleport(_world.spawn_point())
 	_death.close()
 	_pause.enabled = true

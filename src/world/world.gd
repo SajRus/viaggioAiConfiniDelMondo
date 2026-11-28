@@ -83,6 +83,12 @@ func spawn_point() -> Vector3:
 	return Vector3(column + 0.5, data.surface_height(column, column) + 1.0, column + 0.5)
 
 
+## The arena block in the middle of the dragon's arena; worlds without one
+## have no arena stone there.
+func arena_center() -> Vector3i:
+	return _generator.arena_center
+
+
 func chunk_nodes() -> Array[ChunkNode]:
 	return _nodes
 

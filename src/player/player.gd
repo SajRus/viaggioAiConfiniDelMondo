@@ -9,6 +9,8 @@ const HALF_WIDTH: float = 0.3
 const HEIGHT: float = 1.8
 const LOOK_SPEED: float = 0.003
 const MAX_PITCH: float = 1.5
+## Horizontal push lost every second after a blow.
+const PUSH_DECAY: float = 18.0
 
 ## When false, [member wish_move] and [member wish_jump] are set from code.
 @export var human_controlled: bool = false
@@ -21,6 +23,8 @@ var pitch: float = 0.0
 
 var _airborne: bool = false
 var _peak_y: float = 0.0
+var _push: Vector3 = Vector3.ZERO
+var _lift: float = 0.0
 
 @onready var _head: Node3D = $Head
 
@@ -35,6 +39,11 @@ func _physics_process(delta: float) -> void:
 	if human_controlled:
 		_read_keyboard()
 	velocity = PlayerMotion.next_velocity(velocity, _wish_direction(), is_on_floor(), wish_jump, delta)
+	if _lift > 0.0:
+		velocity.y = _lift
+		_lift = 0.0
+	velocity += _push
+	_push = _push.move_toward(Vector3.ZERO, PUSH_DECAY * delta)
 	move_and_slide()
 	_track_fall()
 
@@ -53,10 +62,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		_head.rotation = Vector3(pitch, yaw, 0.0)
 
 
+## Knocks the player back: the horizontal part fades, the vertical part is a jump.
+func push(impulse: Vector3) -> void:
+	_push = Vector3(impulse.x, 0.0, impulse.z)
+	_lift = impulse.y
+
+
 ## Moves the player without a fall: used to respawn.
 func teleport(feet: Vector3) -> void:
 	global_position = feet
 	velocity = Vector3.ZERO
+	_push = Vector3.ZERO
+	_lift = 0.0
 	_airborne = false
 
 

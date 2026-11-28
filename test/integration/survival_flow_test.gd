@@ -137,6 +137,30 @@ func test_a_long_fall_hurts_and_death_respawns_at_the_start() -> void:
 	assert_int(_inventory().count_of(BlockTable.SAND)).is_equal(3)
 
 
+func test_the_arena_wakes_the_dragon_whose_dive_hurts_and_respawn_calms_it() -> void:
+	var arena: DragonArena = _game.get_node("DragonArena")
+	var center: Vector3i = _world.arena_center()
+	assert_int(_world.data.get_block_world(center.x, center.y, center.z)).is_equal(BlockTable.ARENA_STONE)
+	assert_object(arena.dragon).is_null()
+
+	_player.teleport(Vector3(center.x + 0.5, center.y + 1.0, center.z + 0.5))
+	for _tick: int in 3:
+		await get_tree().physics_frame
+	var dragon: Dragon = arena.dragon
+	assert_object(dragon).is_not_null()
+
+	dragon.brain.hit_player.emit(DragonBrain.DIVE_DAMAGE, Vector3(DragonBrain.PUSH_SPEED, DragonBrain.PUSH_LIFT, 0.0))
+	assert_int(_health().points).is_equal(Health.MAX - DragonBrain.DIVE_DAMAGE)
+
+	_player.landed.emit(40.0)
+	(_game.get_node("DeathLayer/Death") as DeathScreen).respawn_requested.emit()
+
+	assert_object(arena.dragon).is_null()
+	await get_tree().physics_frame
+	assert_bool(is_instance_valid(dragon)).is_false()
+	assert_object(arena.dragon).is_null()
+
+
 func test_save_keeps_health_and_inventory() -> void:
 	_inventory().add(ItemTable.WOODEN_PICKAXE, 1)
 	_inventory().add(BlockTable.LOG, 12)
