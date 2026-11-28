@@ -312,6 +312,13 @@ Il viaggio esiste solo nei mondi creati dopo la 5b: i mondi salvati prima conten
 - Se il giocatore muore, il drago sparisce: risalendo sull'arena si sveglia di nuovo a piena salute.
 - Sconfitto, il drago non ricompare e la Gemma del Confine entra nell'inventario. Se l'inventario è pieno, la gemma aspetta ed entra appena si libera un posto. Fino alla sezione `TRIP` del salvataggio la sconfitta non si salva: ricaricando, il drago si sveglia di nuovo.
 
+### Altare dei Confini (RF-23)
+
+- In sopravvivenza il clic destro sull'altare usa l'altare e non piazza mai un blocco, qualunque cosa si abbia in mano.
+- Con almeno una gemma di ogni tipo nell'inventario, il clic toglie una gemma per tipo: le 7 gemme sono posate, e il portatore di mondi appare. Le gemme si posano tutte insieme, non una alla volta.
+- Senza tutte le gemme non succede nulla, e un messaggio per 3 secondi in alto sullo schermo elenca quelle che mancano. Con le gemme già posate, il messaggio lo dice.
+- In creativa l'altare è un blocco come gli altri.
+
 ### Portatore di mondi (RF-24)
 
 - Un gigante di blocchi alto 4 blocchi, con 120 punti salute.

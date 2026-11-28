@@ -161,6 +161,27 @@ func test_the_arena_wakes_the_dragon_whose_dive_hurts_and_respawn_calms_it() -> 
 	assert_object(arena.dragon).is_null()
 
 
+func test_the_altar_lists_missing_gems_then_takes_all_seven() -> void:
+	var wall: Vector3i = await _aim_at_wall() - _interaction.target.normal
+	_world.manager.set_block(wall.x, wall.y, wall.z, BlockTable.ALTAR)
+	var message: Label = _game.get_node("Hud/Message")
+	for gem: int in Altar.GEMS.slice(1):
+		_inventory().add(gem, 1)
+
+	_interaction.place_target()
+	assert_bool(message.visible).is_true()
+	assert_str(message.text).is_equal("Manca: Rubino")
+
+	_inventory().add(ItemTable.RUBY, 1)
+	_interaction.place_target()
+
+	assert_str(message.text).is_equal("Le 7 gemme sono posate sull'altare")
+	var altar: Altar = _game.get("altar")
+	assert_bool(altar.placed).is_true()
+	assert_array(Altar.missing_gems(_inventory())).is_equal(Altar.GEMS)
+	assert_int(_world.data.get_block_world(wall.x, wall.y, wall.z + 1)).is_equal(BlockTable.AIR)
+
+
 func test_save_keeps_health_and_inventory() -> void:
 	_inventory().add(ItemTable.WOODEN_PICKAXE, 1)
 	_inventory().add(BlockTable.LOG, 12)

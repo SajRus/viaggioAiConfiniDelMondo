@@ -1,12 +1,15 @@
 extends Node3D
 
 const MAIN_MENU_SCENE: String = "res://src/ui/main_menu.tscn"
+const MESSAGE_SECONDS: float = 3.0
 
 ## Null in creative.
 var inventory: Inventory = null
 var health: Health = Health.new()
+var altar: Altar = Altar.new()
 
 var _session: WorldSave
+var _message_left: float = 0.0
 
 @onready var _world: World = $World
 @onready var _player: Player = $Player
@@ -14,6 +17,7 @@ var _session: WorldSave
 @onready var _hotbar_view: HotbarView = $Hud/Hotbar
 @onready var _health_view: HealthView = $Hud/Health
 @onready var _loading: Label = $Hud/Loading
+@onready var _message: Label = $Hud/Message
 @onready var _pause: PauseMenu = $PauseLayer/Pause
 @onready var _inventory_view: InventoryView = $InventoryLayer/Inventory
 @onready var _death: DeathScreen = $DeathLayer/Death
@@ -39,6 +43,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_message_left = maxf(0.0, _message_left - delta)
+	_message.visible = _message_left > 0.0
 	if not _world.is_ready_to_play():
 		_loading.text = "Generazione del mondo... %d%%" % roundi(_world.load_progress() * 100.0)
 	elif inventory != null:
@@ -63,6 +69,14 @@ func _setup_survival() -> void:
 	_death.respawn_requested.connect(_on_respawn_requested)
 	_player.landed.connect(_on_player_landed)
 	_arena.hit_player.connect(_on_boss_hit)
+	_interaction.altar_used.connect(_on_altar_used)
+
+
+## Shows [param text] at the top of the screen for [constant MESSAGE_SECONDS].
+func show_message(text: String) -> void:
+	_message.text = text
+	_message_left = MESSAGE_SECONDS
+	_message.visible = true
 
 
 func _on_world_loaded() -> void:
@@ -83,6 +97,10 @@ func _on_world_loaded() -> void:
 
 func _on_player_landed(fall_height: float) -> void:
 	health.damage(Health.fall_damage(fall_height))
+
+
+func _on_altar_used(cell: Vector3i) -> void:
+	show_message(altar.offer(inventory, cell))
 
 
 func _on_boss_hit(damage: int, push: Vector3) -> void:

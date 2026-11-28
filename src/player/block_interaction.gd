@@ -1,6 +1,9 @@
 class_name BlockInteraction
 extends Node
 
+## Survival: a right click on the altar at [param cell], which places nothing.
+signal altar_used(cell: Vector3i)
+
 const REACH: float = 5.0
 const HIGHLIGHT_GROWTH: float = 0.006
 const CRACK_GROWTH: float = 0.003
@@ -138,6 +141,10 @@ func place_target() -> bool:
 	update_target()
 	if _manager == null:
 		return false
+	if inventory != null and target != null:
+		if _manager.get_block(target.block.x, target.block.y, target.block.z) == BlockTable.ALTAR:
+			altar_used.emit(target.block)
+			return false
 	var item: int = selected_item()
 	if not ItemTable.is_block(item):
 		return false
