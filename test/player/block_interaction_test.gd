@@ -131,3 +131,39 @@ func test_a_block_closer_than_the_boss_is_broken_instead() -> void:
 
 	assert_int(_world.get_block_world(block.x, block.y, block.z)).is_equal(BlockTable.AIR)
 	assert_int(boss.blows).is_equal(0)
+
+
+## Turns the targeted floor block into the altar; returns its cell.
+func _aim_at_altar() -> Vector3i:
+	await _look(-1.0)
+	_interaction.update_target()
+	var cell: Vector3i = _interaction.target.block
+	_world.set_block_world(cell.x, cell.y, cell.z, BlockTable.ALTAR)
+	return cell
+
+
+func test_survival_right_click_on_the_altar_uses_it_and_places_nothing() -> void:
+	_interaction.inventory = Inventory.new()
+	_interaction.inventory.add(BlockTable.DIRT, 5)
+	var used: Array[Vector3i] = []
+	_interaction.altar_used.connect(func(cell: Vector3i) -> void: used.append(cell))
+	var altar: Vector3i = await _aim_at_altar()
+	var above: Vector3i = altar + _interaction.target.normal
+
+	assert_bool(_interaction.place_target()).is_false()
+
+	assert_array(used).is_equal([altar] as Array[Vector3i])
+	assert_int(_world.get_block_world(above.x, above.y, above.z)).is_equal(BlockTable.AIR)
+	assert_int(_interaction.inventory.count_of(BlockTable.DIRT)).is_equal(5)
+
+
+func test_creative_places_blocks_on_the_altar_like_on_any_block() -> void:
+	var used: Array[Vector3i] = []
+	_interaction.altar_used.connect(func(cell: Vector3i) -> void: used.append(cell))
+	var altar: Vector3i = await _aim_at_altar()
+	var above: Vector3i = altar + _interaction.target.normal
+
+	assert_bool(_interaction.place_target()).is_true()
+
+	assert_array(used).is_empty()
+	assert_int(_world.get_block_world(above.x, above.y, above.z)).is_equal(_interaction.hotbar.selected_block())
