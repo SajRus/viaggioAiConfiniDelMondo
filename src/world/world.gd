@@ -89,6 +89,11 @@ func arena_center() -> Vector3i:
 	return _generator.arena_center
 
 
+## The altar block of the journey; worlds without one have no altar there.
+func altar_position() -> Vector3i:
+	return _generator.altar_position
+
+
 func chunk_nodes() -> Array[ChunkNode]:
 	return _nodes
 

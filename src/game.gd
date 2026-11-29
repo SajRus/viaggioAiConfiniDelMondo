@@ -22,6 +22,7 @@ var _message_left: float = 0.0
 @onready var _inventory_view: InventoryView = $InventoryLayer/Inventory
 @onready var _death: DeathScreen = $DeathLayer/Death
 @onready var _arena: DragonArena = $DragonArena
+@onready var _bearer: BearerSpawner = $BearerSpawner
 
 
 func _ready() -> void:
@@ -70,6 +71,9 @@ func _setup_survival() -> void:
 	_player.landed.connect(_on_player_landed)
 	_arena.hit_player.connect(_on_boss_hit)
 	_interaction.altar_used.connect(_on_altar_used)
+	altar.gems_placed.connect(_bearer.summon)
+	_bearer.hit_player.connect(_on_boss_hit)
+	_bearer.bearer_defeated.connect(_on_bearer_defeated)
 
 
 ## Shows [param text] at the top of the screen for [constant MESSAGE_SECONDS].
@@ -83,6 +87,7 @@ func _on_world_loaded() -> void:
 	_interaction.setup(_world.data, _world.manager)
 	if is_survival():
 		_arena.setup(_world.data, _world.arena_center(), TerrainGenerator.ARENA_HALF, inventory, _player)
+		_bearer.setup(_world.data, _world.manager, _player)
 	_player.teleport(_session.player_position if _session.has_player_position else _world.spawn_point())
 	_player.process_mode = Node.PROCESS_MODE_INHERIT
 	_player.human_controlled = true
@@ -103,6 +108,10 @@ func _on_altar_used(cell: Vector3i) -> void:
 	show_message(altar.offer(inventory, cell))
 
 
+func _on_bearer_defeated() -> void:
+	show_message("Il portatore di mondi è sconfitto")
+
+
 func _on_boss_hit(damage: int, push: Vector3) -> void:
 	if health.is_dead():
 		return
@@ -120,6 +129,7 @@ func _on_died() -> void:
 func _on_respawn_requested() -> void:
 	health.restore()
 	_arena.calm()
+	_bearer.calm()
 	_player.teleport(_world.spawn_point())
 	_death.close()
 	_pause.enabled = true
