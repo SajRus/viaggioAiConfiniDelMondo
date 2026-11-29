@@ -169,6 +169,90 @@ func test_every_truncated_survival_file_is_rejected() -> void:
 		assert_object(SaveCodec.decode(bytes.slice(0, length))).is_null()
 
 
+func _journey_sample() -> WorldSave:
+	var state: WorldSave = _survival_sample()
+	state.dragon_defeated = true
+	state.gems_placed = true
+	state.bearer_defeated = true
+	state.play_seconds = 98765
+	return state
+
+
+## A survival save of [method _journey_sample] whose journey flags are [param flags].
+func _with_trip_flags(flags: int) -> PackedByteArray:
+	var bytes: PackedByteArray = SaveCodec.encode(_journey_sample())
+	var trip: int = _find_section(bytes, SaveCodec.TAG_TRIP)
+	bytes[trip + SaveCodec.SECTION_HEADER_BYTES] = flags
+	return bytes
+
+
+## Offset of the header of the section [param tag], or -1.
+func _find_section(bytes: PackedByteArray, tag: String) -> int:
+	var offset: int = SaveCodec.VERSION_BYTES
+	while offset + SaveCodec.SECTION_HEADER_BYTES <= bytes.size():
+		if bytes.decode_u32(offset) == SaveCodec.tag_value(tag):
+			return offset
+		offset += SaveCodec.SECTION_HEADER_BYTES + bytes.decode_u32(offset + 4)
+	return -1
+
+
+func test_journey_round_trip_keeps_every_flag_and_the_time() -> void:
+	var decoded: WorldSave = SaveCodec.decode(SaveCodec.encode(_journey_sample()))
+
+	assert_bool(decoded.dragon_defeated).is_true()
+	assert_bool(decoded.border_gem_pending).is_false()
+	assert_bool(decoded.gems_placed).is_true()
+	assert_bool(decoded.bearer_defeated).is_true()
+	assert_int(decoded.play_seconds).is_equal(98765)
+
+
+func test_a_pending_border_gem_is_kept() -> void:
+	var state: WorldSave = _survival_sample()
+	state.dragon_defeated = true
+	state.border_gem_pending = true
+
+	var decoded: WorldSave = SaveCodec.decode(SaveCodec.encode(state))
+
+	assert_bool(decoded.border_gem_pending).is_true()
+	assert_bool(decoded.gems_placed).is_false()
+
+
+func test_journey_section_comes_after_survival_and_before_the_world() -> void:
+	var bytes: PackedByteArray = SaveCodec.encode(_journey_sample())
+
+	var survival: int = _find_section(bytes, SaveCodec.TAG_SURVIVAL)
+	var trip: int = _find_section(bytes, SaveCodec.TAG_TRIP)
+	var world: int = _find_section(bytes, SaveCodec.TAG_WORLD)
+
+	assert_bool(survival < trip and trip < world).is_true()
+	assert_int(bytes.decode_u32(trip + 4)).is_equal(SaveCodec.TRIP_BYTES)
+
+
+func test_creative_save_has_no_journey_section() -> void:
+	assert_int(_find_section(SaveCodec.encode(_sample()), SaveCodec.TAG_TRIP)).is_equal(-1)
+
+
+func test_a_journey_that_could_not_have_happened_is_rejected() -> void:
+	var flags: Array[int] = [
+		16, # unknown bit
+		SaveCodec.TRIP_BORDER_GEM_PENDING,
+		SaveCodec.TRIP_GEMS_PLACED,
+		SaveCodec.TRIP_DRAGON_DEFEATED | SaveCodec.TRIP_BEARER_DEFEATED,
+	]
+	for value: int in flags:
+		assert_object(SaveCodec.decode(_with_trip_flags(value))).is_null()
+	assert_object(SaveCodec.decode(_with_trip_flags(SaveCodec.TRIP_KNOWN_FLAGS))).is_not_null()
+
+
+func test_a_journey_section_of_the_wrong_length_is_rejected() -> void:
+	var bytes: PackedByteArray = SaveCodec.encode(_journey_sample())
+	var trip: int = _find_section(bytes, SaveCodec.TAG_TRIP)
+	bytes.encode_u32(trip + 4, SaveCodec.TRIP_BYTES - 1)
+	bytes.remove_at(trip + SaveCodec.SECTION_HEADER_BYTES)
+
+	assert_object(SaveCodec.decode(bytes)).is_null()
+
+
 func test_seed_from_text() -> void:
 	assert_int(WorldSave.seed_from_text(" 123 ")).is_equal(123)
 	assert_int(WorldSave.seed_from_text("ciao")).is_equal("ciao".hash())

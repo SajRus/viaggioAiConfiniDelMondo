@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://src/ui/death_screen.tscn" id="9_death"]
 [ext_resource type="Script" path="res://src/survival/dragon_arena.gd" id="10_arena"]
 [ext_resource type="Script" path="res://src/survival/bearer_spawner.gd" id="11_bearer"]
+[ext_resource type="PackedScene" path="res://src/ui/victory_screen.tscn" id="12_victory"]
 
 [sub_resource type="StandardMaterial3D" id="Material_atlas"]
 transparency = 2
@@ -145,3 +146,8 @@ atlas = ExtResource("4_atlas")
 layer = 3
 
 [node name="Death" parent="DeathLayer" instance=ExtResource("9_death")]
+
+[node name="VictoryLayer" type="CanvasLayer" parent="."]
+layer = 3
+
+[node name="Victory" parent="VictoryLayer" instance=ExtResource("12_victory")]

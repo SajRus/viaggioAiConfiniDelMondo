@@ -7,6 +7,8 @@ const MESSAGE_SECONDS: float = 3.0
 var inventory: Inventory = null
 var health: Health = Health.new()
 var altar: Altar = Altar.new()
+## Survival only: counted while the game is not paused.
+var play_seconds: float = 0.0
 
 var _session: WorldSave
 var _message_left: float = 0.0
@@ -21,6 +23,7 @@ var _message_left: float = 0.0
 @onready var _pause: PauseMenu = $PauseLayer/Pause
 @onready var _inventory_view: InventoryView = $InventoryLayer/Inventory
 @onready var _death: DeathScreen = $DeathLayer/Death
+@onready var _victory: VictoryScreen = $VictoryLayer/Victory
 @onready var _arena: DragonArena = $DragonArena
 @onready var _bearer: BearerSpawner = $BearerSpawner
 
@@ -50,6 +53,7 @@ func _process(delta: float) -> void:
 		_loading.text = "Generazione del mondo... %d%%" % roundi(_world.load_progress() * 100.0)
 	elif inventory != null:
 		health.update(delta)
+		play_seconds += delta
 
 
 func is_survival() -> bool:
@@ -60,6 +64,7 @@ func _setup_survival() -> void:
 	inventory = Inventory.new()
 	inventory.load_slots(_session.inventory_items, _session.inventory_counts)
 	health.restore(_session.health)
+	play_seconds = _session.play_seconds
 	_interaction.inventory = inventory
 	_health_view.setup(health)
 	_health_view.visible = true
@@ -74,6 +79,7 @@ func _setup_survival() -> void:
 	altar.gems_placed.connect(_bearer.summon)
 	_bearer.hit_player.connect(_on_boss_hit)
 	_bearer.bearer_defeated.connect(_on_bearer_defeated)
+	_victory.continue_requested.connect(_on_continue_requested)
 
 
 ## Shows [param text] at the top of the screen for [constant MESSAGE_SECONDS].
@@ -88,6 +94,7 @@ func _on_world_loaded() -> void:
 	if is_survival():
 		_arena.setup(_world.data, _world.arena_center(), TerrainGenerator.ARENA_HALF, inventory, _player)
 		_bearer.setup(_world.data, _world.manager, _player)
+		_restore_journey()
 	_player.teleport(_session.player_position if _session.has_player_position else _world.spawn_point())
 	_player.process_mode = Node.PROCESS_MODE_INHERIT
 	_player.human_controlled = true
@@ -100,6 +107,14 @@ func _on_world_loaded() -> void:
 		_save()
 
 
+func _restore_journey() -> void:
+	_arena.defeated = _session.dragon_defeated
+	_arena.gem_pending = _session.border_gem_pending
+	altar.placed = _session.gems_placed
+	if altar.placed:
+		_bearer.restore(_world.altar_position(), _session.bearer_defeated)
+
+
 func _on_player_landed(fall_height: float) -> void:
 	health.damage(Health.fall_damage(fall_height))
 
@@ -109,7 +124,16 @@ func _on_altar_used(cell: Vector3i) -> void:
 
 
 func _on_bearer_defeated() -> void:
-	show_message("Il portatore di mondi è sconfitto")
+	_interaction.release_break()
+	_pause.enabled = false
+	_inventory_view.enabled = false
+	_victory.open(floori(play_seconds))
+
+
+func _on_continue_requested() -> void:
+	_victory.close()
+	_pause.enabled = true
+	_inventory_view.enabled = true
 
 
 func _on_boss_hit(damage: int, push: Vector3) -> void:
@@ -156,6 +180,11 @@ func _save() -> bool:
 		state.health = health.points
 		state.inventory_items = inventory.items
 		state.inventory_counts = inventory.counts
+		state.dragon_defeated = _arena.defeated
+		state.border_gem_pending = _arena.gem_pending
+		state.gems_placed = altar.placed
+		state.bearer_defeated = _bearer.defeated
+		state.play_seconds = floori(play_seconds)
 	return SaveSystem.write(state)
 
 
