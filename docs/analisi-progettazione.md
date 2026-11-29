@@ -321,10 +321,16 @@ Il viaggio esiste solo nei mondi creati dopo la 5b: i mondi salvati prima conten
 
 ### Portatore di mondi (RF-24)
 
-- Un gigante di blocchi alto 4 blocchi, con 120 punti salute.
+- Un gigante di blocchi alto 4 blocchi, con 80 punti salute: con la spada di pietra bastano 16 colpi. Nella prima prova, con 120 punti, non si riusciva a sconfiggerlo.
 - Cammina sul terreno verso il giocatore con la stessa fisica del giocatore. Sale gradini di un blocco; se un muro lo ferma, lo rompe. Così non serve un pathfinding: il portatore di mondi si apre la strada.
 - Vicino al giocatore colpisce a terra. Ogni 6 secondi strappa un blocco dal terreno accanto a sé e lo scaglia verso il giocatore.
 - Rompe al massimo un blocco ogni 0,5 s, per restare entro RNF-04.
+- Appare sulla piattaforma dell'altare, 1,5 blocchi a nord dell'altare, appena le gemme sono posate. Il corpo è largo 1,8 blocchi, e si colpisce sempre.
+- Cammina a 3,5 blocchi al secondo. Quando il giocatore è a 2,5 blocchi o meno in orizzontale, e a meno di 3 in altezza, si ferma e alza il braccio. Dopo 1,2 s colpisce, se il giocatore è ancora a portata: 5 danni e una spinta di 10 blocchi al secondo in orizzontale e 5 verso l'alto. Il colpo successivo arriva almeno 3,5 s dopo il primo. Allontanandosi mentre alza il braccio, lo si evita.
+- Ogni 6 secondi, se il giocatore non è a portata, toglie il blocco in cima alla colonna 2 blocchi dietro di sé e lo scaglia in linea retta, a 15 blocchi al secondo, dalla propria testa verso il centro del giocatore in quel momento. Il blocco è un cubo di 0,8 blocchi. Se tocca il giocatore fa 3 danni e una spinta di 6 blocchi al secondo in orizzontale e 4 verso l'alto. Sparisce quando colpisce il giocatore, entra in un blocco pieno o ha percorso 40 blocchi. Lo strappo conta come blocco rotto per il limite di 0,5 s, e l'altare non si strappa mai.
+- I blocchi che rompe o scaglia sono persi: non lasciano nulla.
+- Se il giocatore muore, il portatore di mondi sparisce. Le gemme restano posate. Quando il giocatore torna a 16 blocchi dall'altare o meno, in orizzontale, il portatore di mondi riappare al suo posto, a piena salute.
+- Sconfitto, non ricompare. Fino alla schermata di vittoria (RF-30) compare il messaggio "Il portatore di mondi è sconfitto". Fino alla sezione `TRIP` la sconfitta non si salva.
 
 ### Mondo: terreno versione 3
 

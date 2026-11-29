@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://src/ui/inventory_view.gd" id="8_inventory"]
 [ext_resource type="PackedScene" path="res://src/ui/death_screen.tscn" id="9_death"]
 [ext_resource type="Script" path="res://src/survival/dragon_arena.gd" id="10_arena"]
+[ext_resource type="Script" path="res://src/survival/bearer_spawner.gd" id="11_bearer"]
 
 [sub_resource type="StandardMaterial3D" id="Material_atlas"]
 transparency = 2
@@ -47,6 +48,9 @@ environment = SubResource("Environment_day")
 
 [node name="DragonArena" type="Node3D" parent="."]
 script = ExtResource("10_arena")
+
+[node name="BearerSpawner" type="Node3D" parent="."]
+script = ExtResource("11_bearer")
 
 [node name="Hud" type="CanvasLayer" parent="."]
 

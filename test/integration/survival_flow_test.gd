@@ -182,6 +182,30 @@ func test_the_altar_lists_missing_gems_then_takes_all_seven() -> void:
 	assert_int(_world.data.get_block_world(wall.x, wall.y, wall.z + 1)).is_equal(BlockTable.AIR)
 
 
+func test_placing_the_gems_brings_out_the_world_bearer_and_respawn_takes_it_away() -> void:
+	var spawner: BearerSpawner = _game.get_node("BearerSpawner")
+	var cell: Vector3i = _world.altar_position()
+	assert_int(_world.data.get_block_world(cell.x, cell.y, cell.z)).is_equal(BlockTable.ALTAR)
+	for gem: int in Altar.GEMS:
+		_inventory().add(gem, 1)
+	var altar: Altar = _game.get("altar")
+
+	altar.offer(_inventory(), cell)
+	var bearer: WorldBearer = spawner.bearer
+	assert_object(bearer).is_not_null()
+	assert_vector(bearer.feet()).is_equal(Vector3(cell) + BearerSpawner.SPAWN_OFFSET)
+
+	bearer.hit_player.emit(WorldBearer.STRIKE_DAMAGE, Vector3.UP)
+	assert_int(_health().points).is_equal(Health.MAX - WorldBearer.STRIKE_DAMAGE)
+	_player.landed.emit(40.0)
+	(_game.get_node("DeathLayer/Death") as DeathScreen).respawn_requested.emit()
+	await get_tree().physics_frame
+
+	assert_bool(is_instance_valid(bearer)).is_false()
+	assert_object(spawner.bearer).is_null()
+	assert_bool(altar.placed).is_true()
+
+
 func test_save_keeps_health_and_inventory() -> void:
 	_inventory().add(ItemTable.WOODEN_PICKAXE, 1)
 	_inventory().add(BlockTable.LOG, 12)
