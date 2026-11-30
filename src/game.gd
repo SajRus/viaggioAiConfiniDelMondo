@@ -20,6 +20,7 @@ var _message_left: float = 0.0
 @onready var _health_view: HealthView = $Hud/Health
 @onready var _loading: Label = $Hud/Loading
 @onready var _message: Label = $Hud/Message
+@onready var _compass: Label = $Hud/Compass
 @onready var _pause: PauseMenu = $PauseLayer/Pause
 @onready var _inventory_view: InventoryView = $InventoryLayer/Inventory
 @onready var _death: DeathScreen = $DeathLayer/Death
@@ -51,7 +52,9 @@ func _process(delta: float) -> void:
 	_message.visible = _message_left > 0.0
 	if not _world.is_ready_to_play():
 		_loading.text = "Generazione del mondo... %d%%" % roundi(_world.load_progress() * 100.0)
-	elif inventory != null:
+		return
+	_compass.text = Compass.text(_player.yaw, _player.global_position)
+	if inventory != null:
 		health.update(delta)
 		play_seconds += delta
 

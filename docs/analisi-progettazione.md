@@ -62,6 +62,15 @@ La fase 2 si divide in due sottofasi, ognuna con il proprio gate. La 5a porta la
 
 Il Drago dei Confini è un boss originale: sostituisce il nome della prima stesura, che apparteneva a Minecraft.
 
+### Dopo la fase 2: comodità
+
+Richieste dal playtest della 5b, dove trovare l'altare e ingrandire la finestra non era facile. Vedi "Comodità dopo la fase 2".
+
+| ID | Requisito | Priorità |
+| --- | --- | --- |
+| RF-31 | La finestra si apre ingrandita; F11 passa al tutto schermo e torna indietro | Could |
+| RF-32 | Indicatore della direzione e della posizione del giocatore | Could |
+
 ## Requisiti non funzionali
 
 Il gioco deve girare a 60 FPS sul Mac di sviluppo. Senza build web cade il vincolo del renderer Compatibility: si parte con il renderer predefinito (Forward+) e lo si conferma nel PoC 2. I target sotto sono ipotesi di progetto: i PoC li confermano o li correggono.
@@ -399,6 +408,20 @@ Servono i mattoni di pietra, la pietra dell'arena, l'altare, i 6 blocchi gemma, 
 - Gate 5b: RF-22, RF-23, RF-24 e RF-29 completi, test verdi, viaggio completo nel playtest.
 
 **Gate 5b approvato da Sajmir il 30 novembre 2026.** RF-22, RF-23, RF-24, RF-29 e RF-30 sono completi, con 349 test verdi. Il playtest è in [validazione.md](validazione.md). La misura dei 60 FPS durante i due combattimenti non è stata fatta con lo strumento di misura e resta aperta.
+
+## Comodità dopo la fase 2
+
+### Finestra (RF-31)
+
+- All'avvio la finestra è ingrandita a tutto lo schermo disponibile, con la barra del titolo.
+- F11 passa al tutto schermo e, premuto di nuovo, torna alla finestra ingrandita. Funziona ovunque: menu, partita, pausa e schermate.
+- Gli strumenti di `tools/qa/` impostano da soli la finestra a 1920 × 1080, come prima.
+
+### Bussola (RF-32)
+
+- In alto a sinistra, in creativa e in sopravvivenza, una riga mostra la direzione in cui guarda il giocatore e la posizione dei suoi piedi, per esempio "Nord-est · 140, 31, 98".
+- La direzione è una delle 8 tra Nord, Nord-est, Est, Sud-est, Sud, Sud-ovest, Ovest e Nord-ovest. Il nord è −Z e l'est è +X, come per il terreno. Le coordinate sono x, y e z del blocco dei piedi.
+- Con le coordinate si trovano l'arena, sul bordo est a metà dell'asse nord-sud, e l'altare, sul bordo ovest.
 
 ## Piano SDLC
 
