@@ -13,6 +13,8 @@ const FOOTING: float = 0.05
 ## The awake dragon, or null.
 var dragon: Dragon = null
 var defeated: bool = false
+## The Border Gem, waiting for room in the inventory.
+var gem_pending: bool = false
 
 var _data: WorldData = null
 var _inventory: Inventory
@@ -20,7 +22,6 @@ var _prey: Node3D
 ## Middle of the arena's top face.
 var _center: Vector3
 var _half_size: float
-var _gem_pending: bool = false
 
 
 ## [param top_block] is the arena block in the middle, [param half] the blocks
@@ -54,8 +55,8 @@ func calm() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	if _gem_pending and _inventory.add(ItemTable.BORDER_GEM, 1) == 1:
-		_gem_pending = false
+	if gem_pending and _inventory.add(ItemTable.BORDER_GEM, 1) == 1:
+		gem_pending = false
 	if dragon == null and not defeated and _prey != null and is_on_arena(_prey.global_position):
 		_wake()
 
@@ -73,5 +74,5 @@ func _on_defeated() -> void:
 	defeated = true
 	# The dragon frees itself after its last flash.
 	dragon = null
-	_gem_pending = _inventory.add(ItemTable.BORDER_GEM, 1) == 0
+	gem_pending = _inventory.add(ItemTable.BORDER_GEM, 1) == 0
 	dragon_defeated.emit()

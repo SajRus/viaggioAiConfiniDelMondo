@@ -18,6 +18,14 @@ var health: int = Health.MAX
 ## One entry per inventory slot, or empty for an empty inventory.
 var inventory_items: PackedInt32Array = PackedInt32Array()
 var inventory_counts: PackedInt32Array = PackedInt32Array()
+## Survival only: the journey of the 5b.
+var dragon_defeated: bool = false
+## The Border Gem won from the dragon, still waiting for room in the inventory.
+var border_gem_pending: bool = false
+var gems_placed: bool = false
+var bearer_defeated: bool = false
+## Survival only: seconds of play, counted while the game is not paused.
+var play_seconds: int = 0
 
 
 ## Empty text picks a random seed; anything that is not a number is hashed.

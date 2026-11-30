@@ -38,6 +38,14 @@ func summon(altar_cell: Vector3i) -> void:
 	_bring_out()
 
 
+## A reloaded journey: the gems are on the altar at [param altar_cell]. An
+## undefeated giant comes back when the player comes near.
+func restore(altar_cell: Vector3i, was_defeated: bool) -> void:
+	summoned = true
+	defeated = was_defeated
+	_spawn = Vector3(altar_cell) + SPAWN_OFFSET
+
+
 ## Takes the giant off the field: after the player's death.
 func calm() -> void:
 	if bearer == null:

@@ -9,12 +9,19 @@ const VERSION_BYTES: int = 4
 const SECTION_HEADER_BYTES: int = 8
 const TAG_PLAYER: String = "PLYR"
 const TAG_SURVIVAL: String = "SURV"
+const TAG_TRIP: String = "TRIP"
 const TAG_WORLD: String = "WRLD"
 const PLAYER_BYTES: int = 12
 const MODE_SURVIVAL: int = 1
 const SURVIVAL_HEADER_BYTES: int = 2
 const SLOT_BYTES: int = 3
 const WORLD_HEADER_BYTES: int = 10
+const TRIP_BYTES: int = 5
+const TRIP_DRAGON_DEFEATED: int = 1
+const TRIP_BORDER_GEM_PENDING: int = 2
+const TRIP_GEMS_PLACED: int = 4
+const TRIP_BEARER_DEFEATED: int = 8
+const TRIP_KNOWN_FLAGS: int = 15
 const COMPRESSION: FileAccess.CompressionMode = FileAccess.COMPRESSION_ZSTD
 const MAX_CHUNKS_PER_SIDE: int = 64
 
@@ -37,6 +44,7 @@ static func encode(state: WorldSave) -> PackedByteArray:
 		_put_section(output, TAG_PLAYER, player.data_array)
 	if state.survival:
 		_put_section(output, TAG_SURVIVAL, _survival_content(state))
+		_put_section(output, TAG_TRIP, _trip_content(state))
 	var world: StreamPeerBuffer = StreamPeerBuffer.new()
 	world.put_64(state.world_seed)
 	world.put_u16(state.chunks_per_side)
@@ -83,6 +91,22 @@ static func _survival_content(state: WorldSave) -> PackedByteArray:
 	return content.data_array
 
 
+static func _trip_content(state: WorldSave) -> PackedByteArray:
+	var flags: int = 0
+	if state.dragon_defeated:
+		flags |= TRIP_DRAGON_DEFEATED
+	if state.border_gem_pending:
+		flags |= TRIP_BORDER_GEM_PENDING
+	if state.gems_placed:
+		flags |= TRIP_GEMS_PLACED
+	if state.bearer_defeated:
+		flags |= TRIP_BEARER_DEFEATED
+	var content: StreamPeerBuffer = StreamPeerBuffer.new()
+	content.put_u8(flags)
+	content.put_u32(state.play_seconds)
+	return content.data_array
+
+
 ## Unknown sections are skipped: a later version may add them.
 static func _decode_v2(input: StreamPeerBuffer) -> WorldSave:
 	var state: WorldSave = WorldSave.new()
@@ -100,6 +124,9 @@ static func _decode_v2(input: StreamPeerBuffer) -> WorldSave:
 				return null
 		elif tag == tag_value(TAG_SURVIVAL):
 			if not _read_survival(content, state):
+				return null
+		elif tag == tag_value(TAG_TRIP):
+			if not _read_trip(content, state):
 				return null
 		elif tag == tag_value(TAG_WORLD):
 			if not _read_world(content, state):
@@ -134,6 +161,24 @@ static func _read_survival(content: PackedByteArray, state: WorldSave) -> bool:
 		if not Inventory.is_valid_slot(state.inventory_items[slot], state.inventory_counts[slot]):
 			return false
 	return true
+
+
+## Rejects a journey that could not have happened, such as gems placed
+## before the Border Gem was won.
+static func _read_trip(content: PackedByteArray, state: WorldSave) -> bool:
+	if content.size() != TRIP_BYTES:
+		return false
+	var flags: int = content.decode_u8(0)
+	if (flags & ~TRIP_KNOWN_FLAGS) != 0:
+		return false
+	state.dragon_defeated = (flags & TRIP_DRAGON_DEFEATED) != 0
+	state.border_gem_pending = (flags & TRIP_BORDER_GEM_PENDING) != 0
+	state.gems_placed = (flags & TRIP_GEMS_PLACED) != 0
+	state.bearer_defeated = (flags & TRIP_BEARER_DEFEATED) != 0
+	state.play_seconds = content.decode_u32(1)
+	if (state.border_gem_pending or state.gems_placed) and not state.dragon_defeated:
+		return false
+	return state.gems_placed or not state.bearer_defeated
 
 
 static func _read_world(content: PackedByteArray, state: WorldSave) -> bool:

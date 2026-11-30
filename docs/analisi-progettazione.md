@@ -310,7 +310,7 @@ Il viaggio esiste solo nei mondi creati dopo la 5b: i mondi salvati prima conten
 - Si sveglia, in sopravvivenza, quando il giocatore sta su un blocco di pietra dell'arena dentro il quadrato dell'arena. Nei mondi senza arena non compare mai. Sveglio, resta finché non è sconfitto: se il giocatore esce dall'arena, il drago continua il ciclo e atterra nel punto dell'arena più vicino a lui.
 - Vola in cerchio con raggio 6 a 12 blocchi sopra l'arena per 6 secondi, scende in picchiata a 16 blocchi al secondo e risale a 8. La picchiata punta i piedi del giocatore, tenuti ad almeno 2 blocchi dal bordo dell'arena, e lo colpisce al massimo una volta: 4 danni e una spinta di 9 blocchi al secondo in orizzontale e 6 verso l'alto. Da terra si colpisce una scatola di 3,6 × 2,2 × 3,6 blocchi.
 - Se il giocatore muore, il drago sparisce: risalendo sull'arena si sveglia di nuovo a piena salute.
-- Sconfitto, il drago non ricompare e la Gemma del Confine entra nell'inventario. Se l'inventario è pieno, la gemma aspetta ed entra appena si libera un posto. Fino alla sezione `TRIP` del salvataggio la sconfitta non si salva: ricaricando, il drago si sveglia di nuovo.
+- Sconfitto, il drago non ricompare e la Gemma del Confine entra nell'inventario. Se l'inventario è pieno, la gemma aspetta ed entra appena si libera un posto.
 
 ### Altare dei Confini (RF-23)
 
@@ -330,7 +330,7 @@ Il viaggio esiste solo nei mondi creati dopo la 5b: i mondi salvati prima conten
 - Ogni 6 secondi, se il giocatore non è a portata, toglie il blocco in cima alla colonna 2 blocchi dietro di sé e lo scaglia in linea retta, a 15 blocchi al secondo, dalla propria testa verso il centro del giocatore in quel momento. Il blocco è un cubo di 0,8 blocchi. Se tocca il giocatore fa 3 danni e una spinta di 6 blocchi al secondo in orizzontale e 4 verso l'alto. Sparisce quando colpisce il giocatore, entra in un blocco pieno o ha percorso 40 blocchi. Lo strappo conta come blocco rotto per il limite di 0,5 s, e l'altare non si strappa mai.
 - I blocchi che rompe o scaglia sono persi: non lasciano nulla.
 - Se il giocatore muore, il portatore di mondi sparisce. Le gemme restano posate. Quando il giocatore torna a 16 blocchi dall'altare o meno, in orizzontale, il portatore di mondi riappare al suo posto, a piena salute.
-- Sconfitto, non ricompare. Fino alla schermata di vittoria (RF-30) compare il messaggio "Il portatore di mondi è sconfitto". Fino alla sezione `TRIP` la sconfitta non si salva.
+- Sconfitto, non ricompare e si apre la schermata di vittoria.
 
 ### Mondo: terreno versione 3
 
@@ -357,6 +357,18 @@ Il viaggio esiste solo nei mondi creati dopo la 5b: i mondi salvati prima conten
 ### Salvataggio
 
 Una nuova sezione `TRIP` registra il viaggio: drago sconfitto, gemme posate sull'altare, portatore di mondi sconfitto e tempo di gioco. Le gemme raccolte sono nell'inventario. Lo stato di un combattimento in corso non si salva: ricaricando, il boss ricomincia da capo. Come per `SURV`, il formato resta alla versione 2 e si aggiunge un file d'esempio nei test.
+
+- `TRIP` si scrive solo in sopravvivenza, dopo `SURV` e prima di `WRLD`. Sono 5 byte: un u8 di indicatori e il tempo di gioco in secondi interi, u32.
+- Indicatori: bit 0 drago sconfitto, bit 1 Gemma del Confine in attesa di un posto nell'inventario, bit 2 gemme posate, bit 3 portatore di mondi sconfitto. Gli altri bit sono 0.
+- Un file con una sezione `TRIP` incoerente si rifiuta, come per `SURV`: un bit sconosciuto, la gemma in attesa o le gemme posate senza drago sconfitto, il portatore di mondi sconfitto senza gemme posate, una lunghezza diversa da 5.
+- Un salvataggio senza `TRIP` comincia il viaggio da capo, con il tempo a zero.
+- Ricaricando con le gemme posate e il portatore di mondi non sconfitto, il gigante riappare a piena salute quando il giocatore torna a 16 blocchi dall'altare, come dopo una morte.
+
+### Schermata di vittoria (RF-30)
+
+- Il tempo di gioco conta, in sopravvivenza, solo mentre si gioca: non durante il caricamento, la pausa, l'inventario aperto e le schermate di morte e di vittoria.
+- Sconfitto il portatore di mondi, il gioco si ferma e la schermata mostra "Hai raggiunto i confini del mondo", il tempo di gioco e il pulsante Continua. Il tempo si scrive "12 min 05 s", oppure "1 h 02 min 05 s" da un'ora in su.
+- Continua chiude la schermata e si torna a giocare nello stesso mondo. Il tempo continua a contare. La schermata non si riapre più, nemmeno ricaricando.
 
 ### Texture
 

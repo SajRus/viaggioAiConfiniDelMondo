@@ -72,3 +72,27 @@ func test_version_2_survival_save_keeps_health_and_inventory() -> void:
 	assert_int(inventory.items[31]).is_equal(BlockTable.GLASS)
 	assert_int(inventory.counts[31]).is_equal(2)
 	assert_str(SaveFixtures.sha256(state.blocks)).is_equal(SaveFixtures.WORLD_SHA256)
+
+
+func test_saves_without_journey_section_start_the_journey_over() -> void:
+	var state: WorldSave = SaveCodec.decode(FileAccess.get_file_as_bytes(SaveFixtures.V2_SURVIVAL))
+
+	assert_bool(state.dragon_defeated).is_false()
+	assert_bool(state.border_gem_pending).is_false()
+	assert_bool(state.gems_placed).is_false()
+	assert_bool(state.bearer_defeated).is_false()
+	assert_int(state.play_seconds).is_equal(0)
+
+
+func test_version_2_journey_save_keeps_the_journey() -> void:
+	var state: WorldSave = SaveCodec.decode(FileAccess.get_file_as_bytes(SaveFixtures.V2_JOURNEY))
+
+	assert_int(state.source_version).is_equal(2)
+	assert_bool(state.survival).is_true()
+	assert_int(state.health).is_equal(13)
+	assert_bool(state.dragon_defeated).is_true()
+	assert_bool(state.border_gem_pending).is_false()
+	assert_bool(state.gems_placed).is_true()
+	assert_bool(state.bearer_defeated).is_false()
+	assert_int(state.play_seconds).is_equal(4321)
+	assert_str(SaveFixtures.sha256(state.blocks)).is_equal(SaveFixtures.WORLD_SHA256)
