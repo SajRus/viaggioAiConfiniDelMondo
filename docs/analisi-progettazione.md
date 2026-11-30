@@ -1,8 +1,8 @@
 # Viaggio ai confini del mondo — Analisi e progettazione
 
-Versione del 25 novembre 2026 · fonte di verità del progetto
+Versione del 30 novembre 2026 · fonte di verità del progetto
 
-L'MVP ha chiuso il gate 4 il 15 novembre 2026 e la sottofase 5a il gate 5a il 21 novembre 2026. La sottofase 5b, il viaggio verso il finale, ha superato i PoC il 25 novembre 2026 ed è in sviluppo.
+L'MVP ha chiuso il gate 4 il 15 novembre 2026 e la sottofase 5a il gate 5a il 21 novembre 2026. La sottofase 5b, il viaggio verso il finale, ha chiuso il gate 5b il 30 novembre 2026.
 
 ## Visione e scope
 
@@ -397,6 +397,8 @@ Servono i mattoni di pietra, la pietra dell'arena, l'altare, i 6 blocchi gemma, 
 - Misura delle prestazioni durante i due combattimenti: 60 FPS a 1080p.
 - Playtest sul Mac: il viaggio completo, dalle gemme alla vittoria, con salvataggi a metà.
 - Gate 5b: RF-22, RF-23, RF-24 e RF-29 completi, test verdi, viaggio completo nel playtest.
+
+**Gate 5b approvato da Sajmir il 30 novembre 2026.** RF-22, RF-23, RF-24, RF-29 e RF-30 sono completi, con 349 test verdi. Il playtest è in [validazione.md](validazione.md). La misura dei 60 FPS durante i due combattimenti non è stata fatta con lo strumento di misura e resta aperta.
 
 ## Piano SDLC
 
