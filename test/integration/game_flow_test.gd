@@ -54,6 +54,18 @@ func test_game_starts_with_the_player_on_the_ground() -> void:
 	assert_int(_world.chunk_nodes().size()).is_equal(256)
 
 
+func test_the_compass_shows_heading_and_position() -> void:
+	var compass: Label = _runner.scene().get_node("Hud/Compass")
+	_player.yaw = -PI * 0.5
+
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	assert_str(compass.text).is_equal(Compass.text(-PI * 0.5, _player.global_position))
+	assert_str(compass.text).starts_with("Est · ")
+	assert_int(compass.mouse_filter).is_equal(Control.MOUSE_FILTER_IGNORE)
+
+
 func test_no_dragon_wakes_in_creative() -> void:
 	var arena: DragonArena = _runner.scene().get_node("DragonArena")
 	var center: Vector3i = _world.arena_center()
