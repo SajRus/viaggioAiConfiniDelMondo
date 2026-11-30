@@ -133,6 +133,21 @@ Sulla build esportata, con un nuovo mondo in sopravvivenza.
 | PoC 6: gigante tra i blocchi | Raggiunge il giocatore da 100 blocchi su 10 seed senza bloccarsi | 20 percorsi su 20: 10 in campo aperto, 10 con il giocatore dentro un recinto di pietra |
 | | Ogni blocco rotto entro RNF-04 | In finestra a 1080p mediana 13–16,4 ms, massimo 25 ms e una volta 34 ms. Accettato sulla mediana, come al gate 4 |
 
+## Playtest della sottofase 5b
+
+**Gate 5b approvato da Sajmir il 30 novembre 2026.**
+
+Sul Mac, con il gioco avviato dal progetto e un mondo nuovo in sopravvivenza.
+
+- [x] Salendo sulla pietra dell'arena, sul bordo est, il drago si leva in volo. Le picchiate tolgono salute e spingono indietro; a terra si colpisce; sconfitto, lascia la Gemma del Confine
+- [x] Il clic destro sull'altare, sul bordo ovest, non piazza blocchi; senza tutte le gemme elenca quelle che mancano
+- [x] Posate le 7 gemme, il portatore di mondi appare accanto all'altare, cammina, rompe ciò che lo ferma, colpisce a terra e scaglia blocchi
+- [x] Il portatore di mondi si sconfigge. Con 120 punti salute non ci si riusciva: ora ne ha 80 e colpisce più lentamente
+- [x] Sconfitto il portatore di mondi, compare la schermata di vittoria con il tempo di gioco; Continua riporta nel mondo
+- [x] Viaggio completo con salvataggi a metà: dopo il ricaricamento, un drago sconfitto non torna, il gigante riappare vicino all'altare e la vittoria non si riapre
+
+Aperto: la misura dei 60 FPS a 1080p durante i due combattimenti, prevista nei test della 5b, non è stata fatta con lo strumento di misura.
+
 ## Export macOS
 
 Il preset è in `export_presets.cfg`: binario universale, firma ad-hoc, senza notarizzazione. Esclude `tools/`, `test/`, `poc/`, `docs/` e `addons/`. Servono i template di export della 4.7 (Editor → Manage Export Templates → Download and Install). Per esportare l'architettura arm64 la 4.7 richiede l'importazione delle texture ETC2/ASTC, attiva in `project.godot`.
