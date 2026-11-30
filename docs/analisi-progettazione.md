@@ -398,7 +398,7 @@ Servono i mattoni di pietra, la pietra dell'arena, l'altare, i 6 blocchi gemma, 
 - Playtest sul Mac: il viaggio completo, dalle gemme alla vittoria, con salvataggi a metà.
 - Gate 5b: RF-22, RF-23, RF-24 e RF-29 completi, test verdi, viaggio completo nel playtest.
 
-**Gate 5b approvato da Sajmir il 30 novembre 2026.** RF-22, RF-23, RF-24, RF-29 e RF-30 sono completi, con 349 test verdi. Il playtest è in [validazione.md](validazione.md). La misura dei 60 FPS durante i due combattimenti non è stata fatta con lo strumento di misura e resta aperta.
+**Gate 5b approvato da Sajmir il 30 novembre 2026.** RF-22, RF-23, RF-24, RF-29 e RF-30 sono completi, con 349 test verdi. Il playtest è in [validazione.md](validazione.md). La misura dei 60 FPS durante i due combattimenti, fatta dopo il gate con `tools/qa/fight_perf.tscn`, dà un frame mediano di 6,9 ms: il dettaglio è in [validazione.md](validazione.md).
 
 ## Piano SDLC
 

@@ -146,7 +146,28 @@ Sul Mac, con il gioco avviato dal progetto e un mondo nuovo in sopravvivenza.
 - [x] Sconfitto il portatore di mondi, compare la schermata di vittoria con il tempo di gioco; Continua riporta nel mondo
 - [x] Viaggio completo con salvataggi a metà: dopo il ricaricamento, un drago sconfitto non torna, il gigante riappare vicino all'altare e la vittoria non si riapre
 
-Aperto: la misura dei 60 FPS a 1080p durante i due combattimenti, prevista nei test della 5b, non è stata fatta con lo strumento di misura.
+La misura dei 60 FPS durante i due combattimenti, prevista nei test della 5b, è stata fatta dopo il gate: vedi la sezione seguente.
+
+## Prestazioni dei combattimenti della 5b
+
+`tools/qa/fight_perf.tscn` carica il seed 1234 in sopravvivenza e misura 30 secondi di combattimento con il drago, poi 30 secondi con il portatore di mondi. Per il drago il giocatore sta al centro dell'arena; per il gigante, posate le 7 gemme, aspetta 12 blocchi a sud dell'altare. Il giocatore resta fermo e non muore, e la telecamera segue il boss. Ogni esecuzione aggiunge due righe a `user://fight_perf_log.csv`.
+
+```sh
+"$GODOT_BIN" --path . res://tools/qa/fight_perf.tscn --resolution 1920x1080
+```
+
+Apple M1, Metal, build di debug dell'editor, 1920 × 1080, con vsync, alimentazione non controllata. Il boss era in campo in tutti i frame misurati.
+
+| Esecuzione | Combattimento | FPS medio | Mediana | 1% più lento | Massimo | Frame saltati |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1, a 60 FPS | Drago | 60,0 | 16,75 ms | 19,17 ms | 33,57 ms | 1 |
+| 2, 3 e 5, finestra non sincronizzata | Drago | 144,9 | 6,90 ms | 7,66–7,74 ms | 8,39–12,90 ms | 0 |
+| 4, finestra non sincronizzata | Drago | 91,1 | 7,03 ms | 18,70 ms | 1.015,34 ms | 8 |
+| 2–5, finestra non sincronizzata | Portatore di mondi | 144,9 | 6,92–6,93 ms | 7,79–7,93 ms | 8,25–12,93 ms | 0 |
+
+Nella prima esecuzione la fase del gigante non è arrivata in fondo per un errore dello strumento, poi corretto: il giocatore cadeva dalla posizione di attesa e moriva, e la schermata di morte metteva in pausa la misura.
+
+Un frame costa circa 7 ms durante entrambi i combattimenti, meno della metà dei 16,7 ms di un frame a 60 FPS. Il criterio dei 60 FPS a 1080p è rispettato. Nella quarta esecuzione è ricomparso una volta il blocco di circa 1 s già descritto per la misura dell'MVP, con la finestra che non era sincronizzata: non dipende dai combattimenti.
 
 ## Export macOS
 

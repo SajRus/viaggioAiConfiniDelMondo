@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tools/qa/fight_perf.gd" id="1_fight"]
+
+[node name="FightPerf" type="Node"]
+script = ExtResource("1_fight")
