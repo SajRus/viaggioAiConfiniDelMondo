@@ -1,8 +1,8 @@
 # Viaggio ai confini del mondo — Analisi e progettazione
 
-Versione del 30 novembre 2026 · fonte di verità del progetto
+Versione del 1° dicembre 2026 · fonte di verità del progetto
 
-L'MVP ha chiuso il gate 4 il 15 novembre 2026 e la sottofase 5a il gate 5a il 21 novembre 2026. La sottofase 5b, il viaggio verso il finale, ha chiuso il gate 5b il 30 novembre 2026.
+L'MVP ha chiuso il gate 4 il 15 novembre 2026 e la sottofase 5a il gate 5a il 21 novembre 2026. La sottofase 5b, il viaggio verso il finale, ha chiuso il gate 5b il 30 novembre 2026. La sottofase 5c, fame e nemici, è in analisi.
 
 ## Visione e scope
 
@@ -20,7 +20,7 @@ Viaggio ai confini del mondo è un sandbox voxel 3D in prima persona, piccolo e 
 | Team | Sajmir e il sistema multi-agent | Gli agenti sviluppano, Sajmir approva ogni gate e prova sul Mac |
 | Mondo | Finito, non infinito | Elimina streaming dei chunk e gestione della memoria a runtime |
 
-Fuori scope per ora: multiplayer, mondo infinito, nemici comuni e la loro IA (in 5b combattono solo i due boss), logica tipo redstone, biomi multipli, acqua fluida, illuminazione per singolo blocco, supporto mod, controlli touch, build web e pubblicazione.
+Fuori scope per ora: multiplayer, mondo infinito, logica tipo redstone, biomi multipli, acqua fluida, illuminazione per singolo blocco, supporto mod, controlli touch, build web e pubblicazione.
 
 Le meccaniche voxel sono libere da usare, il marchio e gli asset di Minecraft no: le texture si generano con ChatGPT o si prendono online solo con una licenza che lo consenta.
 
@@ -57,8 +57,8 @@ La fase 2 si divide in due sottofasi, ognuna con il proprio gate. La 5a porta la
 | RF-24 | Sconfiggere il portatore di mondi | Must | 5b |
 | RF-25 | Tempo di rottura diverso per tipo di blocco | Should | 5a |
 | RF-26 | Crafting minimo: 3–5 ricette | Should | 5a |
-| RF-27 | Fame | Could | Dopo 5b |
-| RF-28 | Nemici comuni con IA semplice | Could | Dopo 5b |
+| RF-27 | Fame | Could | 5c, vedi "Progettazione della sottofase 5c" |
+| RF-28 | Nemici comuni con IA semplice | Could | 5c |
 
 Il Drago dei Confini è un boss originale: sostituisce il nome della prima stesura, che apparteneva a Minecraft.
 
@@ -200,7 +200,7 @@ La 5a aggiunge una modalità sopravvivenza accanto a quella creativa, senza tocc
 - Il giocatore ha 20 punti salute, mostrati nell'HUD come una barra sopra la hotbar.
 - Danno da caduta: il giocatore registra la quota più alta raggiunta da quando ha lasciato il terreno. All'atterraggio perde 1 punto per ogni blocco di caduta oltre i 3. È una funzione pura dell'altezza, quindi si testa senza fisica.
 - A 0 punti compare una schermata "Sei caduto" con il pulsante Rinasci. Il giocatore rinasce al punto di partenza del mondo con la salute piena e tiene l'inventario.
-- La salute si ricarica di 1 punto ogni 4 secondi. Senza fame (RF-27, Could) non c'è un altro modo per recuperarla.
+- La salute si ricarica di 1 punto ogni 4 secondi. Senza fame (RF-27, Could) non c'è un altro modo per recuperarla. Con la 5c la ricarica dipende dalla fame.
 
 ### Inventario (RF-21)
 
@@ -409,6 +409,66 @@ Servono i mattoni di pietra, la pietra dell'arena, l'altare, i 6 blocchi gemma, 
 
 **Gate 5b approvato da Sajmir il 30 novembre 2026.** RF-22, RF-23, RF-24, RF-29 e RF-30 sono completi, con 349 test verdi. Il playtest è in [validazione.md](validazione.md). La misura dei 60 FPS durante i due combattimenti, fatta dopo il gate con `tools/qa/fight_perf.tscn`, dà un frame mediano di 6,9 ms: il dettaglio è in [validazione.md](validazione.md).
 
+## Progettazione della sottofase 5c: fame e nemici
+
+La 5c rende la sopravvivenza più viva: bisogna mangiare, e nel mondo si incontrano animali ostili. Entrambe le cose valgono solo in sopravvivenza. È una proposta in attesa del gate di analisi.
+
+### Fame (RF-27)
+
+- Il giocatore ha 20 punti fame, mostrati come una barra accanto a quella della salute. Un mondo nuovo, e ogni rinascita, parte con la fame piena.
+- Si perde 1 punto fame ogni 30 secondi di gioco: da pieno a vuoto servono 10 minuti. Il tempo conta come il tempo di gioco della 5b, quindi non in pausa né con l'inventario aperto.
+- La salute si ricarica di 1 punto ogni 4 secondi solo con la fame a 10 o più.
+- A fame 0 si perde 1 punto salute ogni 8 secondi, fino a 1 punto: la fame indebolisce ma non uccide.
+- Si mangia con il clic destro, tenendo il cibo selezionato nella hotbar, se la fame non è piena: si consuma un cibo e la fame sale, al massimo fino a 20. Mangiare è istantaneo.
+
+| Cibo | ID | Fame | Dove si trova |
+| --- | --- | --- | --- |
+| Mela | 267 | +4 | Rompendo le foglie, 1 volta su 8; prima le foglie non davano nulla |
+| Carne di cinghiale | 268 | +8 | Lasciata dal cinghiale selvatico |
+
+- Il cibo è un oggetto, non un blocco: non si piazza e si impila fino a 64.
+
+### Nemici: il cinghiale selvatico (RF-28)
+
+- Un animale ostile originale, fatto di cubi colorati come i boss: largo 0,9 blocchi, alto 1. Ha 10 punti salute e si colpisce come i boss, con le stesse armi e gli stessi danni. Sconfitto, lascia 1 carne di cinghiale nell'inventario, che si perde se l'inventario è pieno.
+- **Comportamento:** vaga a caso, a 2 blocchi al secondo, finché il giocatore è oltre 12 blocchi. Entro 12 blocchi lo carica, a 4,5 blocchi al secondo. Toccandolo fa 2 danni e una spinta, poi aspetta 1,5 s prima di poter colpire ancora.
+- **Movimento:** usa la fisica del giocatore e salta i gradini di un blocco. A differenza del portatore di mondi non rompe blocchi: un muro di due blocchi lo ferma. Così il giocatore si può proteggere costruendo.
+- **Comparsa:** in sopravvivenza ci sono al massimo 6 cinghiali. Ogni 10 secondi, se sono meno di 6, ne compare uno su un blocco d'erba tra 24 e 40 blocchi dal giocatore, mai sulle piattaforme dell'arena e dell'altare. Non compaiono durante uno scontro con un boss.
+- **Scomparsa:** un cinghiale oltre 64 blocchi dal giocatore sparisce. I cinghiali non si salvano: ricaricando, il mondo si ripopola da capo.
+- Senza ciclo giorno/notte (RF-11) i cinghiali compaiono sempre.
+
+### Salvataggio
+
+Una nuova sezione `FOOD`, solo in sopravvivenza, dopo `TRIP` e prima di `WRLD`: 1 byte con i punti fame. Un file con un valore oltre 20 si rifiuta. Senza `FOOD` la fame è piena. Il formato resta alla versione 2 e si aggiunge un file d'esempio nei test.
+
+### Texture
+
+Servono le icone della mela (casella 34) e della carne (35); fino alle immagini di Sajmir si usano segnaposto. Il cinghiale è fatto di cubi colorati.
+
+### Rischi della 5c
+
+| Rischio | Impatto | Mitigazione |
+| --- | --- | --- |
+| Il cinghiale resta incastrato tra gli alberi o in una buca | Basso | Il movimento è quello del portatore di mondi, già provato dal PoC 6, ma senza rompere blocchi. Un cinghiale bloccato non rompe il gioco: sparisce quando ci si allontana |
+| Sei corpi fisici in più abbassano il frame rate | Basso | Misura con `tools/qa/fight_perf` esteso ai cinghiali |
+| La fame rende troppo difficile la lotta con il portatore di mondi | Medio | Le mele si trovano dappertutto; numeri da regolare nel playtest, come per il gigante |
+
+Non serve un PoC: nessuno dei due rischi tecnici è nuovo.
+
+### Test e gate 5c
+
+- Unit test: calo della fame, ricarica della salute legata alla fame, fame a zero che non uccide, cibo e mele dalle foglie, stati e attacco del cinghiale, regole di comparsa e scomparsa, sezione `FOOD` e file d'esempio.
+- Test di integrazione: mangiare con il clic destro; un cinghiale sconfitto lascia la carne; in creativa non compaiono cinghiali.
+- Misura delle prestazioni con 6 cinghiali in campo: 60 FPS a 1080p.
+- Playtest sul Mac: una partita di 20 minuti in sopravvivenza mangiando e combattendo i cinghiali.
+- Gate 5c: RF-27 e RF-28 completi, test verdi, playtest superato.
+
+### Decisioni da confermare
+
+- [ ] Il nemico è il cinghiale selvatico, con i numeri sopra
+- [ ] La fame non uccide: si ferma a 1 punto salute
+- [ ] Senza ciclo giorno/notte i cinghiali compaiono sempre
+
 ## Comodità dopo la fase 2
 
 ### Finestra (RF-31)
@@ -425,7 +485,7 @@ Servono i mattoni di pietra, la pietra dell'arena, l'altare, i 6 blocchi gemma, 
 
 ## Piano SDLC
 
-Il lavoro procede in cinque fasi, l'ultima divisa in due sottofasi, ognuna chiusa da un gate: nessuna fase parte finché la precedente non ha superato i suoi criteri.
+Il lavoro procede in cinque fasi, l'ultima divisa in tre sottofasi, ognuna chiusa da un gate: nessuna fase parte finché la precedente non ha superato i suoi criteri.
 
 | Fase | Contenuto | Gate di uscita |
 | --- | --- | --- |
@@ -435,6 +495,7 @@ Il lavoro procede in cinque fasi, l'ultima divisa in due sottofasi, ognuna chius
 | 4. Validazione e QA | Test, prestazioni, playtest, export | Gate 4: zero bug bloccanti, RNF rispettati |
 | 5a. Sopravvivenza | Analisi, sviluppo, QA di RF-20, 21, 25 e 26 | Gate 5a: Must completati, test verdi, playtest superato |
 | 5b. Il viaggio | Analisi, PoC 5 e 6, sviluppo, QA di RF-22, 23, 24, 29 e 30 | Gate 5b: RF-22, 23, 24 e 29 completi, test verdi, viaggio completo nel playtest |
+| 5c. Fame e nemici | Analisi, sviluppo, QA di RF-27 e RF-28 | Gate di analisi approvato da Sajmir; gate 5c: RF-27 e RF-28 completi, test verdi, playtest superato |
 
 Se un gate non passa si torna alla fase precedente: un PoC fallito cambia il design, non si aggira dentro l'MVP.
 
