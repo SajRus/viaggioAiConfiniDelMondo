@@ -2,7 +2,7 @@
 
 Versione del 1° dicembre 2026 · fonte di verità del progetto
 
-L'MVP ha chiuso il gate 4 il 15 novembre 2026 e la sottofase 5a il gate 5a il 21 novembre 2026. La sottofase 5b, il viaggio verso il finale, ha chiuso il gate 5b il 30 novembre 2026. La sottofase 5c, fame e nemici, è in analisi.
+L'MVP ha chiuso il gate 4 il 15 novembre 2026 e la sottofase 5a il gate 5a il 21 novembre 2026. La sottofase 5b, il viaggio verso il finale, ha chiuso il gate 5b il 30 novembre 2026. La sottofase 5c, fame, notte e nemici, è in analisi.
 
 ## Visione e scope
 
@@ -42,7 +42,7 @@ L'MVP ha 6 requisiti Must, tutti al servizio di un solo ciclo di gioco: muoversi
 | RF-08 | Menu principale e menu di pausa: nuovo mondo, carica, esci | Should |
 | RF-09 | Alberi semplici generati sul terreno | Could, anticipato nella 5a: il crafting ha bisogno di legno |
 | RF-10 | Volo in modalità creativa | Could |
-| RF-11 | Ciclo giorno/notte visivo | Could |
+| RF-11 | Ciclo giorno/notte visivo | Could, anticipato nella 5c: decide la forma dei cinghiali |
 
 ### Fase 2: sopravvivenza base
 
@@ -409,9 +409,9 @@ Servono i mattoni di pietra, la pietra dell'arena, l'altare, i 6 blocchi gemma, 
 
 **Gate 5b approvato da Sajmir il 30 novembre 2026.** RF-22, RF-23, RF-24, RF-29 e RF-30 sono completi, con 349 test verdi. Il playtest è in [validazione.md](validazione.md). La misura dei 60 FPS durante i due combattimenti, fatta dopo il gate con `tools/qa/fight_perf.tscn`, dà un frame mediano di 6,9 ms: il dettaglio è in [validazione.md](validazione.md).
 
-## Progettazione della sottofase 5c: fame e nemici
+## Progettazione della sottofase 5c: fame, notte e nemici
 
-La 5c rende la sopravvivenza più viva: bisogna mangiare, e nel mondo si incontrano animali ostili. Entrambe le cose valgono solo in sopravvivenza. È una proposta in attesa del gate di analisi.
+La 5c rende la sopravvivenza più viva: bisogna mangiare, il giorno si alterna alla notte e nel mondo si incontrano animali ostili, più forti di notte. Fame e cinghiali valgono solo in sopravvivenza; il ciclo giorno/notte anche in creativa. È una proposta in attesa del gate di analisi.
 
 ### Fame (RF-27)
 
@@ -424,50 +424,69 @@ La 5c rende la sopravvivenza più viva: bisogna mangiare, e nel mondo si incontr
 | Cibo | ID | Fame | Dove si trova |
 | --- | --- | --- | --- |
 | Mela | 267 | +4 | Rompendo le foglie, 1 volta su 8; prima le foglie non davano nulla |
-| Carne di cinghiale | 268 | +8 | Lasciata dal cinghiale selvatico |
+| Carne di cinghiale | 268 | +8 | Lasciata dai cinghiali selvatici, di giorno e di notte |
 
 - Il cibo è un oggetto, non un blocco: non si piazza e si impila fino a 64.
 
-### Nemici: il cinghiale selvatico (RF-28)
+### Ciclo giorno/notte (RF-11)
 
-- Un animale ostile originale, fatto di cubi colorati come i boss: largo 0,9 blocchi, alto 1. Ha 10 punti salute e si colpisce come i boss, con le stesse armi e gli stessi danni. Sconfitto, lascia 1 carne di cinghiale nell'inventario, che si perde se l'inventario è pieno.
-- **Comportamento:** vaga a caso, a 2 blocchi al secondo, finché il giocatore è oltre 12 blocchi. Entro 12 blocchi lo carica, a 4,5 blocchi al secondo. Toccandolo fa 2 danni e una spinta, poi aspetta 1,5 s prima di poter colpire ancora.
+- Un giorno completo dura 20 minuti di gioco: 13 di giorno e 7 di notte. Alba e tramonto durano 1 minuto ciascuno, e in quel minuto la luce passa gradualmente da un livello all'altro.
+- Il sole si muove da est a ovest durante il giorno. Di notte la luce del sole e quella ambientale scendono al 10% di quelle del giorno, con una tinta blu, e il cielo si scurisce: si vede a stento. Il gioco non ha torce né luce per singolo blocco.
+- Il ciclo vale in creativa e in sopravvivenza. Il tempo scorre solo mentre si gioca, come il tempo di gioco della 5b. Un mondo nuovo comincia al mattino, 1 minuto dopo l'alba.
+
+### Nemici: i cinghiali selvatici (RF-28)
+
+- Animali ostili originali, fatti di cubi colorati come i boss: larghi 0,9 blocchi, alti 1. Si colpiscono come i boss, con le stesse armi e gli stessi danni: mano 1, piccone 2, spada di legno 3, spada di pietra 5. Sconfitti, lasciano 1 carne di cinghiale nell'inventario, che si perde se l'inventario è pieno.
+- Esistono in due forme:
+
+| Forma | Quando compare | Salute | Danno | Colpi di spada di pietra per sconfiggerlo |
+| --- | --- | --- | --- | --- |
+| Cinghiale diurno | Di giorno | 10 | 2 | 2 |
+| Cinghiale notturno | Di notte | 30 | 3 | 6 |
+
+- **Comportamento:** vaga a caso, a 2 blocchi al secondo, finché il giocatore è oltre 12 blocchi. Entro 12 blocchi lo carica, a 4,5 blocchi al secondo. Toccando il giocatore gli fa il danno della sua forma e lo spinge indietro, poi aspetta 1,5 s prima di poter colpire ancora.
 - **Movimento:** usa la fisica del giocatore e salta i gradini di un blocco. A differenza del portatore di mondi non rompe blocchi: un muro di due blocchi lo ferma. Così il giocatore si può proteggere costruendo.
-- **Comparsa:** in sopravvivenza ci sono al massimo 6 cinghiali. Ogni 10 secondi, se sono meno di 6, ne compare uno su un blocco d'erba tra 24 e 40 blocchi dal giocatore, mai sulle piattaforme dell'arena e dell'altare. Non compaiono durante uno scontro con un boss.
+- **Comparsa:** in sopravvivenza ci sono al massimo 8 cinghiali. Ogni 10 secondi, se sono meno di 8, ne compare uno su un blocco d'erba tra 24 e 40 blocchi dal giocatore, mai sulle piattaforme dell'arena e dell'altare. Non compaiono durante uno scontro con un boss. La forma dipende dall'ora in cui compare: all'alba e al tramonto un cinghiale già in campo non cambia forma.
 - **Scomparsa:** un cinghiale oltre 64 blocchi dal giocatore sparisce. I cinghiali non si salvano: ricaricando, il mondo si ripopola da capo.
-- Senza ciclo giorno/notte (RF-11) i cinghiali compaiono sempre.
 
 ### Salvataggio
 
-Una nuova sezione `FOOD`, solo in sopravvivenza, dopo `TRIP` e prima di `WRLD`: 1 byte con i punti fame. Un file con un valore oltre 20 si rifiuta. Senza `FOOD` la fame è piena. Il formato resta alla versione 2 e si aggiunge un file d'esempio nei test.
+Due sezioni nuove, prima di `WRLD`. Il formato resta alla versione 2 e si aggiunge un file d'esempio nei test.
+
+- `FOOD`, solo in sopravvivenza, dopo `TRIP`: 1 byte con i punti fame. Un file con un valore oltre 20 si rifiuta. Senza `FOOD` la fame è piena.
+- `TIME`, in entrambe le modalità: i secondi trascorsi nel giorno corrente, u16 da 0 a 1199. Un valore oltre si rifiuta. Senza `TIME` il mondo riparte al mattino.
 
 ### Texture
 
-Servono le icone della mela (casella 34) e della carne (35); fino alle immagini di Sajmir si usano segnaposto. Il cinghiale è fatto di cubi colorati.
+Servono le icone della mela (casella 34) e della carne (35); fino alle immagini di Sajmir si usano segnaposto. I cinghiali sono fatti di cubi colorati: bruno quello diurno, grigio scuro con gli occhi rossi quello notturno, che si distingue anche nel buio.
 
 ### Rischi della 5c
 
 | Rischio | Impatto | Mitigazione |
 | --- | --- | --- |
-| Il cinghiale resta incastrato tra gli alberi o in una buca | Basso | Il movimento è quello del portatore di mondi, già provato dal PoC 6, ma senza rompere blocchi. Un cinghiale bloccato non rompe il gioco: sparisce quando ci si allontana |
-| Sei corpi fisici in più abbassano il frame rate | Basso | Misura con `tools/qa/fight_perf` esteso ai cinghiali |
+| Un cinghiale resta incastrato tra gli alberi o in una buca | Basso | Il movimento è quello del portatore di mondi, già provato dal PoC 6, ma senza rompere blocchi. Un cinghiale bloccato non rompe il gioco: sparisce quando ci si allontana |
+| Otto corpi fisici in più abbassano il frame rate | Basso | Misura con `tools/qa/fight_perf` esteso ai cinghiali |
+| La notte è così scura che non si gioca | Medio | Il 10% di luce si regola nel playtest; le torce restano fuori scope |
 | La fame rende troppo difficile la lotta con il portatore di mondi | Medio | Le mele si trovano dappertutto; numeri da regolare nel playtest, come per il gigante |
 
-Non serve un PoC: nessuno dei due rischi tecnici è nuovo.
+Non serve un PoC: nessuno dei rischi tecnici è nuovo, e il ciclo giorno/notte cambia solo la luce della scena.
 
 ### Test e gate 5c
 
-- Unit test: calo della fame, ricarica della salute legata alla fame, fame a zero che non uccide, cibo e mele dalle foglie, stati e attacco del cinghiale, regole di comparsa e scomparsa, sezione `FOOD` e file d'esempio.
+- Unit test: calo della fame, ricarica della salute legata alla fame, fame a zero che non uccide, cibo e mele dalle foglie, ore e luce del ciclo giorno/notte, stati e attacco dei cinghiali, forma secondo l'ora, regole di comparsa e scomparsa, sezioni `FOOD` e `TIME` e file d'esempio.
 - Test di integrazione: mangiare con il clic destro; un cinghiale sconfitto lascia la carne; in creativa non compaiono cinghiali.
-- Misura delle prestazioni con 6 cinghiali in campo: 60 FPS a 1080p.
-- Playtest sul Mac: una partita di 20 minuti in sopravvivenza mangiando e combattendo i cinghiali.
-- Gate 5c: RF-27 e RF-28 completi, test verdi, playtest superato.
+- Misura delle prestazioni con 8 cinghiali in campo: 60 FPS a 1080p.
+- Playtest sul Mac: una partita di almeno un giorno completo, 20 minuti, in sopravvivenza, mangiando e combattendo i cinghiali di giorno e di notte.
+- Gate 5c: RF-11, RF-27 e RF-28 completi, test verdi, playtest superato.
 
-### Decisioni da confermare
+### Decisioni di Sajmir
 
-- [ ] Il nemico è il cinghiale selvatico, con i numeri sopra
-- [ ] La fame non uccide: si ferma a 1 punto salute
-- [ ] Senza ciclo giorno/notte i cinghiali compaiono sempre
+- [x] Il nemico è il cinghiale selvatico, in due forme: diurna con 10 punti salute e 2 danni, notturna con 30 punti salute e 3 danni
+- [x] I cinghiali subiscono i danni delle armi come i boss
+- [x] Al massimo 8 cinghiali
+- [x] La fame non uccide: si ferma a 1 punto salute
+- [x] Il ciclo giorno/notte (RF-11) entra nella 5c: 20 minuti, notte molto scura
+- [x] I cinghiali compaiono sempre, di giorno e di notte, nella forma dell'ora
 
 ## Comodità dopo la fase 2
 
@@ -495,7 +514,7 @@ Il lavoro procede in cinque fasi, l'ultima divisa in tre sottofasi, ognuna chius
 | 4. Validazione e QA | Test, prestazioni, playtest, export | Gate 4: zero bug bloccanti, RNF rispettati |
 | 5a. Sopravvivenza | Analisi, sviluppo, QA di RF-20, 21, 25 e 26 | Gate 5a: Must completati, test verdi, playtest superato |
 | 5b. Il viaggio | Analisi, PoC 5 e 6, sviluppo, QA di RF-22, 23, 24, 29 e 30 | Gate 5b: RF-22, 23, 24 e 29 completi, test verdi, viaggio completo nel playtest |
-| 5c. Fame e nemici | Analisi, sviluppo, QA di RF-27 e RF-28 | Gate di analisi approvato da Sajmir; gate 5c: RF-27 e RF-28 completi, test verdi, playtest superato |
+| 5c. Fame, notte e nemici | Analisi, sviluppo, QA di RF-11, 27 e 28 | Gate di analisi approvato da Sajmir; gate 5c: RF-11, 27 e 28 completi, test verdi, playtest superato |
 
 Se un gate non passa si torna alla fase precedente: un PoC fallito cambia il design, non si aggira dentro l'MVP.
 
