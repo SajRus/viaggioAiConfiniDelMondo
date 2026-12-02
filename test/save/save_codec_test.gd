@@ -279,6 +279,41 @@ func test_a_time_section_of_the_wrong_length_is_rejected() -> void:
 	assert_object(SaveCodec.decode(bytes)).is_null()
 
 
+func test_hunger_is_saved_after_the_journey_in_survival() -> void:
+	var state: WorldSave = _survival_sample()
+	state.hunger = 0
+
+	var bytes: PackedByteArray = SaveCodec.encode(state)
+	var trip: int = _find_section(bytes, SaveCodec.TAG_TRIP)
+	var food: int = _find_section(bytes, SaveCodec.TAG_FOOD)
+
+	assert_bool(trip < food and food < _find_section(bytes, SaveCodec.TAG_WORLD)).is_true()
+	assert_int(bytes.decode_u32(food + 4)).is_equal(SaveCodec.FOOD_BYTES)
+	assert_int(SaveCodec.decode(bytes).hunger).is_equal(0)
+
+
+func test_creative_save_has_no_hunger_section() -> void:
+	assert_int(_find_section(SaveCodec.encode(_sample()), SaveCodec.TAG_FOOD)).is_equal(-1)
+
+
+func test_hunger_above_the_maximum_is_rejected() -> void:
+	var state: WorldSave = _survival_sample()
+	state.hunger = Hunger.MAX
+	assert_object(SaveCodec.decode(SaveCodec.encode(state))).is_not_null()
+
+	state.hunger = Hunger.MAX + 1
+
+	assert_object(SaveCodec.decode(SaveCodec.encode(state))).is_null()
+
+
+func test_a_hunger_section_of_the_wrong_length_is_rejected() -> void:
+	var bytes: PackedByteArray = SaveCodec.encode(_survival_sample())
+	var food: int = _find_section(bytes, SaveCodec.TAG_FOOD)
+	bytes.encode_u32(food + 4, SaveCodec.FOOD_BYTES + 1)
+	bytes.insert(food + SaveCodec.SECTION_HEADER_BYTES, 0)
+
+	assert_object(SaveCodec.decode(bytes)).is_null()
+
 func test_seed_from_text() -> void:
 	assert_int(WorldSave.seed_from_text(" 123 ")).is_equal(123)
 	assert_int(WorldSave.seed_from_text("ciao")).is_equal("ciao".hash())

@@ -10,6 +10,7 @@ const SECTION_HEADER_BYTES: int = 8
 const TAG_PLAYER: String = "PLYR"
 const TAG_SURVIVAL: String = "SURV"
 const TAG_TRIP: String = "TRIP"
+const TAG_FOOD: String = "FOOD"
 const TAG_TIME: String = "TIME"
 const TAG_WORLD: String = "WRLD"
 const PLAYER_BYTES: int = 12
@@ -23,6 +24,7 @@ const TRIP_BORDER_GEM_PENDING: int = 2
 const TRIP_GEMS_PLACED: int = 4
 const TRIP_BEARER_DEFEATED: int = 8
 const TRIP_KNOWN_FLAGS: int = 15
+const FOOD_BYTES: int = 1
 const TIME_BYTES: int = 2
 const COMPRESSION: FileAccess.CompressionMode = FileAccess.COMPRESSION_ZSTD
 const MAX_CHUNKS_PER_SIDE: int = 64
@@ -47,6 +49,8 @@ static func encode(state: WorldSave) -> PackedByteArray:
 	if state.survival:
 		_put_section(output, TAG_SURVIVAL, _survival_content(state))
 		_put_section(output, TAG_TRIP, _trip_content(state))
+		var food: PackedByteArray = PackedByteArray([state.hunger])
+		_put_section(output, TAG_FOOD, food)
 	var time: PackedByteArray = PackedByteArray()
 	time.resize(TIME_BYTES)
 	time.encode_u16(0, state.day_seconds)
@@ -134,6 +138,10 @@ static func _decode_v2(input: StreamPeerBuffer) -> WorldSave:
 		elif tag == tag_value(TAG_TRIP):
 			if not _read_trip(content, state):
 				return null
+		elif tag == tag_value(TAG_FOOD):
+			if content.size() != FOOD_BYTES or content.decode_u8(0) > Hunger.MAX:
+				return null
+			state.hunger = content.decode_u8(0)
 		elif tag == tag_value(TAG_TIME):
 			if content.size() != TIME_BYTES or content.decode_u16(0) >= DayCycle.LENGTH:
 				return null

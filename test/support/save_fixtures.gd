@@ -14,6 +14,9 @@ const V2_SURVIVAL: String = "res://test/save/fixtures/world_v2_survival.sav"
 const V2_JOURNEY: String = "res://test/save/fixtures/world_v2_journey.sav"
 ## The creative version 2 file with the time section of the 5c: 900 s, at night.
 const V2_NIGHT: String = "res://test/save/fixtures/world_v2_night.sav"
+## The journey file with the sections of the 5c: hunger 5 and 300 s
+## into the day.
+const V2_HUNGRY: String = "res://test/save/fixtures/world_v2_hungry.sav"
 const WORLD_SEED: int = 1234
 const PLAYER_POSITION: Vector3 = Vector3(130.5, 45.25, 126.5)
 ## Blocks edited in the version 1 file: a small house and a dug hole.

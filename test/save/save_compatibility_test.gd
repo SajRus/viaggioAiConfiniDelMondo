@@ -113,3 +113,24 @@ func test_version_2_night_save_keeps_the_time_of_day() -> void:
 	assert_int(state.day_seconds).is_equal(900)
 	assert_vector(state.player_position).is_equal(SaveFixtures.PLAYER_POSITION)
 	assert_str(SaveFixtures.sha256(state.blocks)).is_equal(SaveFixtures.WORLD_SHA256)
+
+
+func test_saves_without_hunger_section_start_with_full_hunger() -> void:
+	for path: String in [SaveFixtures.V2_SURVIVAL, SaveFixtures.V2_JOURNEY]:
+		var state: WorldSave = SaveCodec.decode(FileAccess.get_file_as_bytes(path))
+
+		assert_int(state.hunger).is_equal(Hunger.MAX)
+
+
+func test_version_2_hungry_save_keeps_hunger_and_journey() -> void:
+	var state: WorldSave = SaveCodec.decode(FileAccess.get_file_as_bytes(SaveFixtures.V2_HUNGRY))
+
+	assert_int(state.source_version).is_equal(2)
+	assert_bool(state.survival).is_true()
+	assert_int(state.hunger).is_equal(5)
+	assert_int(state.health).is_equal(13)
+	assert_int(state.day_seconds).is_equal(300)
+	assert_bool(state.dragon_defeated).is_true()
+	assert_bool(state.gems_placed).is_true()
+	assert_int(state.play_seconds).is_equal(4321)
+	assert_str(SaveFixtures.sha256(state.blocks)).is_equal(SaveFixtures.WORLD_SHA256)

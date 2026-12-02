@@ -35,9 +35,10 @@ func damage(amount: int) -> void:
 		died.emit()
 
 
-## Gives back one point every [constant REGEN_SECONDS] while alive and hurt.
-func update(delta: float) -> void:
-	if is_dead() or points == MAX:
+## Gives back one point every [constant REGEN_SECONDS] while alive and hurt,
+## if [param can_regen]: with the hunger of the 5c, only when not hungry.
+func update(delta: float, can_regen: bool = true) -> void:
+	if is_dead() or points == MAX or not can_regen:
 		_regen_time = 0.0
 		return
 	_regen_time += delta

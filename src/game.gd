@@ -6,6 +6,7 @@ const MESSAGE_SECONDS: float = 3.0
 ## Null in creative.
 var inventory: Inventory = null
 var health: Health = Health.new()
+var hunger: Hunger = Hunger.new()
 var altar: Altar = Altar.new()
 ## Survival only: counted while the game is not paused.
 var play_seconds: float = 0.0
@@ -17,7 +18,8 @@ var _message_left: float = 0.0
 @onready var _player: Player = $Player
 @onready var _interaction: BlockInteraction = $Player/Interaction
 @onready var _hotbar_view: HotbarView = $Hud/Hotbar
-@onready var _health_view: HealthView = $Hud/Health
+@onready var _health_view: StatBar = $Hud/Health
+@onready var _hunger_view: StatBar = $Hud/Hunger
 @onready var _loading: Label = $Hud/Loading
 @onready var _message: Label = $Hud/Message
 @onready var _compass: Label = $Hud/Compass
@@ -59,7 +61,8 @@ func _process(delta: float) -> void:
 	_compass.text = Compass.text(_player.yaw, _player.global_position)
 	_day_night.advance(delta)
 	if inventory != null:
-		health.update(delta)
+		hunger.update(delta, health)
+		health.update(delta, hunger.allows_regen())
 		play_seconds += delta
 
 
@@ -71,10 +74,14 @@ func _setup_survival() -> void:
 	inventory = Inventory.new()
 	inventory.load_slots(_session.inventory_items, _session.inventory_counts)
 	health.restore(_session.health)
+	hunger.restore(_session.hunger)
 	play_seconds = _session.play_seconds
 	_interaction.inventory = inventory
-	_health_view.setup(health)
+	_interaction.hunger = hunger
+	_health_view.setup(health.changed, health.points, Health.MAX)
 	_health_view.visible = true
+	_hunger_view.setup(hunger.changed, hunger.points, Hunger.MAX)
+	_hunger_view.visible = true
 	_inventory_view.setup(inventory)
 	_inventory_view.opened.connect(_set_pause_enabled.bind(false))
 	_inventory_view.closed.connect(_set_pause_enabled.bind(true))
@@ -159,6 +166,7 @@ func _on_died() -> void:
 
 func _on_respawn_requested() -> void:
 	health.restore()
+	hunger.restore()
 	_arena.calm()
 	_bearer.calm()
 	_player.teleport(_world.spawn_point())
@@ -186,6 +194,7 @@ func _save() -> bool:
 	if is_survival():
 		state.survival = true
 		state.health = health.points
+		state.hunger = hunger.points
 		state.inventory_items = inventory.items
 		state.inventory_counts = inventory.counts
 		state.dragon_defeated = _arena.defeated

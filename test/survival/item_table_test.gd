@@ -13,6 +13,8 @@ func test_item_ids_never_change() -> void:
 	assert_array(gems).is_equal([258, 259, 260, 261, 262, 263, 264] as Array[int])
 	assert_int(ItemTable.WOODEN_SWORD).is_equal(265)
 	assert_int(ItemTable.STONE_SWORD).is_equal(266)
+	assert_int(ItemTable.APPLE).is_equal(267)
+	assert_int(ItemTable.BOAR_MEAT).is_equal(268)
 
 
 func test_blocks_and_tools_are_items() -> void:
@@ -24,7 +26,7 @@ func test_blocks_and_tools_are_items() -> void:
 	assert_bool(ItemTable.is_block(BlockTable.LAST_BLOCK + 1)).is_false()
 	assert_bool(ItemTable.is_known_item(BlockTable.LAST_BLOCK + 1)).is_false()
 	assert_bool(ItemTable.is_known_item(ItemTable.BORDER_GEM)).is_true()
-	assert_bool(ItemTable.is_known_item(ItemTable.STONE_SWORD + 1)).is_false()
+	assert_bool(ItemTable.is_known_item(ItemTable.BOAR_MEAT + 1)).is_false()
 
 
 func test_gems_are_not_blocks_and_stack() -> void:
@@ -101,6 +103,8 @@ func test_icon_tiles() -> void:
 	assert_int(ItemTable.icon_tile(ItemTable.BORDER_GEM)).is_equal(ItemTable.TILE_RUBY + 6)
 	assert_int(ItemTable.icon_tile(ItemTable.WOODEN_SWORD)).is_equal(ItemTable.TILE_WOODEN_SWORD)
 	assert_int(ItemTable.icon_tile(ItemTable.STONE_SWORD)).is_equal(ItemTable.TILE_STONE_SWORD)
+	assert_int(ItemTable.icon_tile(ItemTable.APPLE)).is_equal(34)
+	assert_int(ItemTable.icon_tile(ItemTable.BOAR_MEAT)).is_equal(35)
 
 
 func test_every_item_has_a_name() -> void:
@@ -109,5 +113,35 @@ func test_every_item_has_a_name() -> void:
 	assert_str(ItemTable.display_name(ItemTable.STONE_PICKAXE)).is_equal("Piccone di pietra")
 	for item: int in range(BlockTable.GRASS, BlockTable.LAST_BLOCK + 1):
 		assert_str(ItemTable.display_name(item)).is_not_empty()
-	for item: int in range(ItemTable.RUBY, ItemTable.STONE_SWORD + 1):
+	for item: int in range(ItemTable.RUBY, ItemTable.BOAR_MEAT + 1):
 		assert_str(ItemTable.display_name(item)).is_not_empty()
+
+
+func test_food_is_an_item_that_stacks_and_is_never_placed() -> void:
+	for food: int in [ItemTable.APPLE, ItemTable.BOAR_MEAT]:
+		assert_bool(ItemTable.is_food(food)).is_true()
+		assert_bool(ItemTable.is_known_item(food)).is_true()
+		assert_bool(ItemTable.is_block(food)).is_false()
+		assert_bool(ItemTable.is_tool_item(food)).is_false()
+		assert_int(ItemTable.stack_limit(food)).is_equal(64)
+	assert_bool(ItemTable.is_food(BlockTable.DIRT)).is_false()
+	assert_bool(ItemTable.is_food(ItemTable.RUBY)).is_false()
+
+
+func test_food_points_follow_the_design_table() -> void:
+	assert_int(ItemTable.food_points(ItemTable.APPLE)).is_equal(4)
+	assert_int(ItemTable.food_points(ItemTable.BOAR_MEAT)).is_equal(8)
+	assert_int(ItemTable.food_points(BlockTable.LEAVES)).is_equal(0)
+	assert_int(ItemTable.food_points(ItemTable.NONE)).is_equal(0)
+
+
+func test_one_leaf_roll_in_eight_gives_an_apple() -> void:
+	var apples: int = 0
+	for roll: int in ItemTable.APPLE_ONE_IN:
+		if ItemTable.leaf_drop(roll) == ItemTable.APPLE:
+			apples += 1
+		else:
+			assert_int(ItemTable.leaf_drop(roll)).is_equal(ItemTable.NONE)
+
+	assert_int(ItemTable.APPLE_ONE_IN).is_equal(8)
+	assert_int(apples).is_equal(1)

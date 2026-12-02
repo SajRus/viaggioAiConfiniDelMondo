@@ -16,6 +16,10 @@ var hotbar: Hotbar = Hotbar.new()
 var combat: Combat = Combat.new()
 ## Set in survival: blocks come from here and broken blocks go here.
 var inventory: Inventory = null
+## Set in survival: food is eaten into it.
+var hunger: Hunger = null
+## Rolls for the apples in the leaves; tests seed it.
+var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var target: VoxelHit = null
 
 var _data: WorldData = null
@@ -127,6 +131,8 @@ func hold_break(delta: float) -> bool:
 	if not BlockEditor.break_block(_manager, target):
 		return false
 	var drop: int = ItemTable.drop_of(block)
+	if block == BlockTable.LEAVES:
+		drop = ItemTable.leaf_drop(rng.randi_range(0, ItemTable.APPLE_ONE_IN - 1))
 	if drop != ItemTable.NONE:
 		inventory.add(drop, 1)
 	return true
@@ -137,6 +143,8 @@ func release_break() -> void:
 	_crack.visible = false
 
 
+## The right click: uses the altar, eats the selected food or places the
+## selected block. True when it ate or placed.
 func place_target() -> bool:
 	update_target()
 	if _manager == null:
@@ -146,6 +154,11 @@ func place_target() -> bool:
 			altar_used.emit(target.block)
 			return false
 	var item: int = selected_item()
+	if hunger != null and ItemTable.is_food(item):
+		if not hunger.eat(item):
+			return false
+		inventory.take_one(hotbar.selected_index)
+		return true
 	if not ItemTable.is_block(item):
 		return false
 	if not BlockEditor.place_block(_manager, target, item, _player.global_position):

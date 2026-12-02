@@ -45,6 +45,10 @@ func _health() -> Health:
 	return _game.get("health")
 
 
+func _hunger() -> Hunger:
+	return _game.get("hunger")
+
+
 func _look_down() -> void:
 	_head.rotation = Vector3(-1.1, 0.0, 0.0)
 	await get_tree().process_frame
@@ -55,6 +59,8 @@ func test_survival_starts_with_full_health_and_an_empty_inventory() -> void:
 	assert_int(_health().points).is_equal(Health.MAX)
 	assert_int(_inventory().count_of(BlockTable.DIRT)).is_equal(0)
 	assert_bool((_game.get_node("Hud/Health") as Control).visible).is_true()
+	assert_int(_hunger().points).is_equal(Hunger.MAX)
+	assert_bool((_game.get_node("Hud/Hunger") as Control).visible).is_true()
 
 
 func test_breaking_takes_time_and_collects_the_drop() -> void:
@@ -107,6 +113,61 @@ func test_a_tool_cannot_be_placed() -> void:
 	assert_int(_inventory().count_of(ItemTable.STONE_PICKAXE)).is_equal(1)
 
 
+
+func test_right_click_eats_the_selected_food() -> void:
+	_inventory().add(ItemTable.APPLE, 2)
+	var cell: Vector3i = await _aim_at_wall()
+	_hunger().restore(10)
+
+	assert_bool(_interaction.place_target()).is_true()
+
+	assert_int(_hunger().points).is_equal(14)
+	assert_int(_inventory().count_of(ItemTable.APPLE)).is_equal(1)
+	assert_int(_world.data.get_block_world(cell.x, cell.y, cell.z)).is_equal(BlockTable.AIR)
+	assert_str((_game.get_node("Hud/Hunger") as StatBar).label_text()).is_equal("Fame 14/20")
+
+
+func test_food_is_not_eaten_on_a_full_stomach() -> void:
+	_inventory().add(ItemTable.BOAR_MEAT, 1)
+	await _aim_at_wall()
+
+	assert_bool(_interaction.place_target()).is_false()
+
+	assert_int(_hunger().points).is_equal(Hunger.MAX)
+	assert_int(_inventory().count_of(ItemTable.BOAR_MEAT)).is_equal(1)
+
+
+func test_one_broken_leaf_block_in_eight_gives_an_apple() -> void:
+	await _aim_at_wall()
+	var cell: Vector3i = _interaction.target.block
+	_interaction.rng.seed = 5
+	var expected: RandomNumberGenerator = RandomNumberGenerator.new()
+	expected.seed = 5
+	var apples: int = 0
+
+	for _leaf: int in 40:
+		_world.manager.set_block(cell.x, cell.y, cell.z, BlockTable.LEAVES)
+		assert_bool(_interaction.hold_break(1.0)).is_true()
+		if expected.randi_range(0, ItemTable.APPLE_ONE_IN - 1) == 0:
+			apples += 1
+
+	assert_int(apples).is_greater(0)
+	assert_int(apples).is_less(40)
+	assert_int(_inventory().count_of(ItemTable.APPLE)).is_equal(apples)
+	assert_int(_inventory().count_of(BlockTable.LEAVES)).is_equal(0)
+
+
+func test_hunger_drains_while_playing_and_blocks_regeneration() -> void:
+	_player.landed.emit(6.0)
+	_hunger().restore(9)
+	var health_before: int = _health().points
+
+	_game.call("_process", Hunger.DRAIN_SECONDS)
+
+	assert_int(_hunger().points).is_equal(8)
+	assert_int(_health().points).is_equal(health_before)
+
+
 func test_pickaxe_breaks_stone_faster() -> void:
 	_inventory().add(ItemTable.STONE_PICKAXE, 1)
 	await _aim_at_wall()
@@ -122,6 +183,7 @@ func test_a_long_fall_hurts_and_death_respawns_at_the_start() -> void:
 	_player.landed.emit(8.0)
 	assert_int(_health().points).is_equal(Health.MAX - 5)
 
+	_hunger().restore(3)
 	_player.landed.emit(40.0)
 	var death: DeathScreen = _game.get_node("DeathLayer/Death")
 	assert_bool(death.visible).is_true()
@@ -134,6 +196,7 @@ func test_a_long_fall_hurts_and_death_respawns_at_the_start() -> void:
 	assert_bool(get_tree().paused).is_false()
 	assert_int(_health().points).is_equal(Health.MAX)
 	assert_vector(_player.global_position).is_equal(_world.spawn_point())
+	assert_int(_hunger().points).is_equal(Hunger.MAX)
 	assert_int(_inventory().count_of(BlockTable.SAND)).is_equal(3)
 
 
@@ -210,11 +273,13 @@ func test_save_keeps_health_and_inventory() -> void:
 	_inventory().add(ItemTable.WOODEN_PICKAXE, 1)
 	_inventory().add(BlockTable.LOG, 12)
 	_player.landed.emit(6.0)
+	_hunger().restore(11)
 
 	(_game.get_node("PauseLayer/Pause") as PauseMenu).save_requested.emit()
 
 	var saved: WorldSave = SaveSystem.read()
 	assert_bool(saved.survival).is_true()
 	assert_int(saved.health).is_equal(Health.MAX - 3)
+	assert_int(saved.hunger).is_equal(11)
 	assert_array(saved.inventory_items).is_equal(_inventory().items)
 	assert_array(saved.inventory_counts).is_equal(_inventory().counts)
