@@ -1,11 +1,15 @@
-class_name HealthView
+class_name StatBar
 extends Control
 
-## Health bar above the hotbar. Like every HUD control, it ignores the mouse.
+## A bar of points above the hotbar: health or hunger. Like every HUD control,
+## it ignores the mouse.
 
 const COLOR_BACK: Color = Color(0.0, 0.0, 0.0, 0.55)
-const COLOR_FILL: Color = Color(0.85, 0.15, 0.15, 0.95)
 
+@export var title: String = "Salute"
+@export var fill_color: Color = Color(0.85, 0.15, 0.15, 0.95)
+
+var _max_points: int = 1
 var _fill: ColorRect
 var _label: Label
 
@@ -18,7 +22,7 @@ func _ready() -> void:
 	back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(back)
 	_fill = ColorRect.new()
-	_fill.color = COLOR_FILL
+	_fill.color = fill_color
 	_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_fill.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_fill)
@@ -30,9 +34,11 @@ func _ready() -> void:
 	add_child(_label)
 
 
-func setup(health: Health) -> void:
-	health.changed.connect(_show)
-	_show(health.points)
+## Follows [param changed], a signal that carries the points, from [param points].
+func setup(changed: Signal, points: int, max_points: int) -> void:
+	_max_points = max_points
+	changed.connect(_show)
+	_show(points)
 
 
 func label_text() -> String:
@@ -40,6 +46,6 @@ func label_text() -> String:
 
 
 func _show(points: int) -> void:
-	_fill.anchor_right = float(points) / float(Health.MAX)
+	_fill.anchor_right = float(points) / float(_max_points)
 	_fill.offset_right = 0.0
-	_label.text = "Salute %d/%d" % [points, Health.MAX]
+	_label.text = "%s %d/%d" % [title, points, _max_points]

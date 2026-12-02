@@ -6,7 +6,7 @@
 [ext_resource type="Texture2D" path="res://assets/textures/atlas.png" id="4_atlas"]
 [ext_resource type="PackedScene" path="res://src/player/player.tscn" id="5_player"]
 [ext_resource type="PackedScene" path="res://src/ui/pause_menu.tscn" id="6_pause"]
-[ext_resource type="Script" path="res://src/ui/health_view.gd" id="7_health"]
+[ext_resource type="Script" path="res://src/ui/stat_bar.gd" id="7_stat_bar"]
 [ext_resource type="Script" path="res://src/ui/inventory_view.gd" id="8_inventory"]
 [ext_resource type="PackedScene" path="res://src/ui/death_screen.tscn" id="9_death"]
 [ext_resource type="Script" path="res://src/survival/dragon_arena.gd" id="10_arena"]
@@ -95,13 +95,31 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -150.0
+offset_left = -236.0
 offset_top = -100.0
-offset_right = 150.0
+offset_right = -4.0
 offset_bottom = -78.0
 grow_horizontal = 2
 grow_vertical = 0
-script = ExtResource("7_health")
+script = ExtResource("7_stat_bar")
+
+[node name="Hunger" type="Control" parent="Hud"]
+visible = false
+mouse_filter = 2
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = -100.0
+offset_right = 236.0
+offset_bottom = -78.0
+grow_horizontal = 2
+grow_vertical = 0
+script = ExtResource("7_stat_bar")
+title = "Fame"
+fill_color = Color(0.85, 0.55, 0.15, 0.95)
 
 [node name="Loading" type="Label" parent="Hud"]
 mouse_filter = 2

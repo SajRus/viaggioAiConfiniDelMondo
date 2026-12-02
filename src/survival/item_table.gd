@@ -1,7 +1,7 @@
 class_name ItemTable
 extends RefCounted
 
-## An item is a block, with the block ID, or a tool or a gem, with an ID above
+## An item is a block, with the block ID, or a tool, a gem or a food, with an ID above
 ## every block. Saves store these numbers: they never change, a new item takes a free ID.
 
 const NONE: int = 0
@@ -17,13 +17,21 @@ const AMETHYST: int = 263
 const BORDER_GEM: int = 264
 const WOODEN_SWORD: int = 265
 const STONE_SWORD: int = 266
+const APPLE: int = 267
+const BOAR_MEAT: int = 268
 const MAX_STACK: int = 64
+const APPLE_POINTS: int = 4
+const BOAR_MEAT_POINTS: int = 8
+## One broken leaf block in this many gives an apple.
+const APPLE_ONE_IN: int = 8
 
 const TILE_WOODEN_PICKAXE: int = 14
 const TILE_STONE_PICKAXE: int = 15
 const TILE_RUBY: int = 25
 const TILE_WOODEN_SWORD: int = 32
 const TILE_STONE_SWORD: int = 33
+const TILE_APPLE: int = 34
+const TILE_BOAR_MEAT: int = 35
 
 const HAND_FAST_SECONDS: float = 0.3
 const HAND_SOFT_SECONDS: float = 0.6
@@ -48,8 +56,22 @@ static func is_gem(item: int) -> bool:
 	return item >= RUBY and item <= BORDER_GEM
 
 
+static func is_food(item: int) -> bool:
+	return item == APPLE or item == BOAR_MEAT
+
+
 static func is_known_item(item: int) -> bool:
-	return is_block(item) or is_tool_item(item) or is_gem(item)
+	return is_block(item) or is_tool_item(item) or is_gem(item) or is_food(item)
+
+
+## The hunger points a food gives back; 0 for anything else.
+static func food_points(item: int) -> int:
+	match item:
+		APPLE:
+			return APPLE_POINTS
+		BOAR_MEAT:
+			return BOAR_MEAT_POINTS
+	return 0
 
 
 static func stack_limit(item: int) -> int:
@@ -57,7 +79,8 @@ static func stack_limit(item: int) -> int:
 
 
 ## What a broken block gives: grass gives dirt, a gem block its gem; leaves,
-## glass and the altar give nothing.
+## glass and the altar give nothing, though leaves may give an apple (see
+## [method leaf_drop]).
 static func drop_of(block: int) -> int:
 	if block >= BlockTable.GEM_RUBY and block <= BlockTable.GEM_AMETHYST:
 		return RUBY + block - BlockTable.GEM_RUBY
@@ -67,6 +90,12 @@ static func drop_of(block: int) -> int:
 		BlockTable.LEAVES, BlockTable.GLASS, BlockTable.ALTAR:
 			return NONE
 	return block
+
+
+## What broken leaves give for a [param roll] from 0 to [constant APPLE_ONE_IN]
+## minus one: an apple on 0, nothing otherwise.
+static func leaf_drop(roll: int) -> int:
+	return APPLE if roll == 0 else NONE
 
 
 ## Seconds of holding the button to break [param block] with [param held] selected.
@@ -103,6 +132,10 @@ static func icon_tile(item: int) -> int:
 		return TILE_WOODEN_SWORD
 	if item == STONE_SWORD:
 		return TILE_STONE_SWORD
+	if item == APPLE:
+		return TILE_APPLE
+	if item == BOAR_MEAT:
+		return TILE_BOAR_MEAT
 	return BlockRegistry.tile_side[item]
 
 
@@ -164,4 +197,8 @@ static func display_name(item: int) -> String:
 			return "Ametista"
 		BORDER_GEM:
 			return "Gemma del Confine"
+		APPLE:
+			return "Mela"
+		BOAR_MEAT:
+			return "Carne di cinghiale"
 	return ""
