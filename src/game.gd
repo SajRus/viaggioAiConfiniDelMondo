@@ -27,6 +27,7 @@ var _message_left: float = 0.0
 @onready var _victory: VictoryScreen = $VictoryLayer/Victory
 @onready var _arena: DragonArena = $DragonArena
 @onready var _bearer: BearerSpawner = $BearerSpawner
+@onready var _day_night: DayNight = $DayNight
 
 
 func _ready() -> void:
@@ -44,6 +45,8 @@ func _ready() -> void:
 	# Version 1 saves hold only edits, made over the MVP terrain.
 	var terrain: int = TerrainGenerator.VERSION_MVP if _session.source_version == 1 else TerrainGenerator.LATEST_VERSION
 	_world.start_generation(_session.world_seed, _session.blocks, _session.diffs, terrain)
+	_day_night.cycle = DayCycle.new(_session.day_seconds)
+	_day_night.apply()
 	_session.blocks = PackedByteArray()
 
 
@@ -54,6 +57,7 @@ func _process(delta: float) -> void:
 		_loading.text = "Generazione del mondo... %d%%" % roundi(_world.load_progress() * 100.0)
 		return
 	_compass.text = Compass.text(_player.yaw, _player.global_position)
+	_day_night.advance(delta)
 	if inventory != null:
 		health.update(delta)
 		play_seconds += delta
@@ -178,6 +182,7 @@ func _save() -> bool:
 	state.blocks = _world.data.to_bytes()
 	state.has_player_position = true
 	state.player_position = _player.global_position
+	state.day_seconds = floori(_day_night.cycle.seconds)
 	if is_survival():
 		state.survival = true
 		state.health = health.points
