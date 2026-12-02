@@ -26,6 +26,8 @@ var gems_placed: bool = false
 var bearer_defeated: bool = false
 ## Survival only: seconds of play, counted while the game is not paused.
 var play_seconds: int = 0
+## Seconds since the start of dawn, in both modes.
+var day_seconds: int = int(DayCycle.START)
 
 
 ## Empty text picks a random seed; anything that is not a number is hashed.

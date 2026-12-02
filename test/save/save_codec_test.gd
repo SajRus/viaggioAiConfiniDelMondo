@@ -253,6 +253,32 @@ func test_a_journey_section_of_the_wrong_length_is_rejected() -> void:
 	assert_object(SaveCodec.decode(bytes)).is_null()
 
 
+func test_time_of_day_is_saved_in_both_modes() -> void:
+	for state: WorldSave in [_sample(), _survival_sample()]:
+		state.day_seconds = 1199
+
+		var bytes: PackedByteArray = SaveCodec.encode(state)
+
+		assert_int(_find_section(bytes, SaveCodec.TAG_TIME)).is_less(_find_section(bytes, SaveCodec.TAG_WORLD))
+		assert_int(SaveCodec.decode(bytes).day_seconds).is_equal(1199)
+
+
+func test_a_time_past_the_end_of_the_day_is_rejected() -> void:
+	var state: WorldSave = _sample()
+	state.day_seconds = DayCycle.LENGTH
+
+	assert_object(SaveCodec.decode(SaveCodec.encode(state))).is_null()
+
+
+func test_a_time_section_of_the_wrong_length_is_rejected() -> void:
+	var bytes: PackedByteArray = SaveCodec.encode(_sample())
+	var time: int = _find_section(bytes, SaveCodec.TAG_TIME)
+	bytes.encode_u32(time + 4, SaveCodec.TIME_BYTES + 1)
+	bytes.insert(time + SaveCodec.SECTION_HEADER_BYTES, 0)
+
+	assert_object(SaveCodec.decode(bytes)).is_null()
+
+
 func test_seed_from_text() -> void:
 	assert_int(WorldSave.seed_from_text(" 123 ")).is_equal(123)
 	assert_int(WorldSave.seed_from_text("ciao")).is_equal("ciao".hash())

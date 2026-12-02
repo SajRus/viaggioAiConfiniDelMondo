@@ -2,7 +2,7 @@
 
 Versione del 1° dicembre 2026 · fonte di verità del progetto
 
-L'MVP ha chiuso il gate 4 il 15 novembre 2026 e la sottofase 5a il gate 5a il 21 novembre 2026. La sottofase 5b, il viaggio verso il finale, ha chiuso il gate 5b il 30 novembre 2026. La sottofase 5c, fame, notte e nemici, è in analisi.
+L'MVP ha chiuso il gate 4 il 15 novembre 2026 e la sottofase 5a il gate 5a il 21 novembre 2026. La sottofase 5b, il viaggio verso il finale, ha chiuso il gate 5b il 30 novembre 2026. La sottofase 5c, fame, notte e nemici, ha superato il gate di analisi il 1° dicembre 2026 ed è in sviluppo.
 
 ## Visione e scope
 
@@ -411,7 +411,9 @@ Servono i mattoni di pietra, la pietra dell'arena, l'altare, i 6 blocchi gemma, 
 
 ## Progettazione della sottofase 5c: fame, notte e nemici
 
-La 5c rende la sopravvivenza più viva: bisogna mangiare, il giorno si alterna alla notte e nel mondo si incontrano animali ostili, più forti di notte. Fame e cinghiali valgono solo in sopravvivenza; il ciclo giorno/notte anche in creativa. È una proposta in attesa del gate di analisi.
+La 5c rende la sopravvivenza più viva: bisogna mangiare, il giorno si alterna alla notte e nel mondo si incontrano animali ostili, più forti di notte. Fame e cinghiali valgono solo in sopravvivenza; il ciclo giorno/notte anche in creativa.
+
+**Gate di analisi della 5c approvato da Sajmir il 1° dicembre 2026.**
 
 ### Fame (RF-27)
 
@@ -433,6 +435,8 @@ La 5c rende la sopravvivenza più viva: bisogna mangiare, il giorno si alterna a
 - Un giorno completo dura 20 minuti di gioco: 13 di giorno e 7 di notte. Alba e tramonto durano 1 minuto ciascuno, e in quel minuto la luce passa gradualmente da un livello all'altro.
 - Il sole si muove da est a ovest durante il giorno. Di notte la luce del sole e quella ambientale scendono al 10% di quelle del giorno, con una tinta blu, e il cielo si scurisce: si vede a stento. Il gioco non ha torce né luce per singolo blocco.
 - Il ciclo vale in creativa e in sopravvivenza. Il tempo scorre solo mentre si gioca, come il tempo di gioco della 5b. Un mondo nuovo comincia al mattino, 1 minuto dopo l'alba.
+- Il giorno comincia con l'alba, al secondo 0: alba 0–60 s, pieno giorno 60–720 s, tramonto 720–780 s, notte 780–1200 s. È notte quando la luce è sotto la metà, cioè dalla metà del tramonto alla metà dell'alba successiva: da 750 s a 30 s.
+- Di giorno il sole sale da est, passa alto verso sud e tramonta a ovest. Di notte la stessa luce, fioca e blu, fa lo stesso giro come una luna.
 
 ### Nemici: i cinghiali selvatici (RF-28)
 

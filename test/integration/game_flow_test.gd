@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
 
 const GAME_SCENE: String = "res://src/game.tscn"
+const TEST_PATH: String = "user://gdunit_game_flow.sav"
 
 var _runner: GdUnitSceneRunner
 var _world: World
@@ -10,6 +11,7 @@ var _head: Node3D
 
 
 func before_test() -> void:
+	SaveSystem.save_path = TEST_PATH
 	var state: WorldSave = WorldSave.new()
 	state.world_seed = 1234
 	SaveSystem.request_world(state)
@@ -22,6 +24,14 @@ func before_test() -> void:
 	while not _world.is_ready_to_play():
 		await get_tree().process_frame
 	await _settle()
+
+
+func after_test() -> void:
+	get_tree().paused = false
+	for path: String in [TEST_PATH, TEST_PATH + SaveSystem.TEMPORARY_SUFFIX]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(path)
+	SaveSystem.save_path = SaveSystem.DEFAULT_SAVE_PATH
 
 
 func _settle() -> void:
@@ -64,6 +74,20 @@ func test_the_compass_shows_heading_and_position() -> void:
 	assert_str(compass.text).is_equal(Compass.text(-PI * 0.5, _player.global_position))
 	assert_str(compass.text).starts_with("Est · ")
 	assert_int(compass.mouse_filter).is_equal(Control.MOUSE_FILTER_IGNORE)
+
+
+func test_the_day_moves_on_while_playing_and_is_saved() -> void:
+	var day_night: DayNight = _runner.scene().get_node("DayNight")
+	var start: float = day_night.cycle.seconds
+	assert_float(start).is_between(DayCycle.START, DayCycle.START + 5.0)
+
+	for _frame: int in 10:
+		await get_tree().process_frame
+
+	assert_float(day_night.cycle.seconds).is_greater(start)
+	day_night.cycle.seconds = 1000.0
+	(_runner.scene().get_node("PauseLayer/Pause") as PauseMenu).save_requested.emit()
+	assert_int(SaveSystem.read().day_seconds).is_equal(1000)
 
 
 func test_no_dragon_wakes_in_creative() -> void:
