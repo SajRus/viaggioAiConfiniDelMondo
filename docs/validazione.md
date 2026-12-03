@@ -173,7 +173,30 @@ Un frame costa circa 7 ms durante entrambi i combattimenti, meno della metà dei
 
 Dalla 5c `tools/qa/fight_perf.tscn` misura, dopo i due boss, altri 30 secondi con 8 cinghiali in campo. Il gigante sparisce, il giocatore torna al centro del mondo e i cinghiali compaiono a 10 blocchi da lui, così lo caricano subito; uno su due è notturno. La telecamera segue il cinghiale più vicino. Il comando è lo stesso.
 
-Criterio: 60 FPS a 1080p. Da misurare sul Mac.
+Criterio: 60 FPS a 1080p.
+
+Apple M1, Metal, build di debug dell'editor, 1920 × 1080, alimentazione non controllata, 3 dicembre 2026. Il boss o i cinghiali erano in campo in tutti i frame misurati. La seconda esecuzione, senza vsync (`-- --no-vsync` in fondo al comando), mostra quanto costa davvero un frame.
+
+| Esecuzione | Combattimento | FPS medio | Mediana | 1% più lento | Massimo | Frame saltati |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1, con vsync | Drago | 59,9 | 16,67 ms | 17,84 ms | 48,88 ms | 1 |
+| 1, con vsync | Portatore di mondi | 60,0 | 16,68 ms | 19,05 ms | 30,69 ms | 2 |
+| 1, con vsync | 8 cinghiali | 59,9 | 16,67 ms | 19,55 ms | 46,25 ms | 3 |
+| 2, senza vsync | Drago | 239,0 | 3,85 ms | 11,52 ms | 44,00 ms | 1 |
+| 2, senza vsync | Portatore di mondi | 154,1 | 6,36 ms | 10,75 ms | 15,81 ms | 0 |
+| 2, senza vsync | 8 cinghiali | 177,3 | 5,44 ms | 12,50 ms | 27,04 ms | 1 |
+
+Con 8 cinghiali in campo un frame costa circa 5,4 ms, un terzo dei 16,7 ms di un frame a 60 FPS, e meno che con il portatore di mondi. Con il vsync la partita resta a 60 FPS: in 30 secondi saltano al massimo 3 frame, isolati, come nei combattimenti dei boss. Il criterio dei 60 FPS a 1080p è rispettato.
+
+## Playtest della sottofase 5c
+
+Il gate 5c attende l'approvazione di Sajmir.
+
+Sul Mac, con il gioco avviato dal progetto e un mondo in sopravvivenza, per almeno un giorno completo di 20 minuti. Sajmir ha riportato il 3 dicembre 2026 che funziona tutto.
+
+- [x] Il giorno passa all'alba, al tramonto e alla notte; di notte si vede a stento (RF-11)
+- [x] La fame cala con il tempo, le foglie danno qualche mela e mangiare con il clic destro la fa risalire (RF-27)
+- [x] I cinghiali compaiono di giorno e di notte, nelle due forme, caricano e colpiscono; sconfitti, lasciano la carne, che si mangia (RF-28)
 
 ## Export macOS
 
