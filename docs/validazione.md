@@ -190,7 +190,7 @@ Con 8 cinghiali in campo un frame costa circa 5,4 ms, un terzo dei 16,7 ms di un
 
 ## Playtest della sottofase 5c
 
-Il gate 5c attende l'approvazione di Sajmir.
+**Gate 5c approvato da Sajmir il 3 dicembre 2026.**
 
 Sul Mac, con il gioco avviato dal progetto e un mondo in sopravvivenza, per almeno un giorno completo di 20 minuti. Sajmir ha riportato il 3 dicembre 2026 che funziona tutto.
 
