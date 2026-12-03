@@ -283,3 +283,60 @@ func test_save_keeps_health_and_inventory() -> void:
 	assert_int(saved.hunger).is_equal(11)
 	assert_array(saved.inventory_items).is_equal(_inventory().items)
 	assert_array(saved.inventory_counts).is_equal(_inventory().counts)
+
+
+func _boars() -> BoarSpawner:
+	return _game.get_node("BoarSpawner")
+
+
+func test_a_boar_struck_with_the_stone_sword_leaves_its_meat() -> void:
+	_inventory().add(ItemTable.STONE_SWORD, 1)
+	_head.rotation = Vector3.ZERO
+	var feet: Vector3 = _player.global_position + Vector3(0.0, 0.0, -2.0)
+	# Flat ground between the player and the boar.
+	var ground: Vector3i = Vector3i(feet.floor())
+	for z: int in range(ground.z - 1, ground.z + 2):
+		_world.manager.set_block(ground.x, ground.y - 1, z, BlockTable.STONE)
+		for y: int in range(ground.y, ground.y + 3):
+			_world.manager.set_block(ground.x, y, z, BlockTable.AIR)
+	var boar: Boar = _boars().spawn_at(feet, BoarBrain.Form.DAY)
+	var eye: Vector3 = (_game.get_node("Player/Head/Camera") as Camera3D).global_position
+	var middle: Vector3 = boar.hitbox().get_center()
+	_head.rotation = Vector3(atan2(middle.y - eye.y, eye.z - middle.z), 0.0, 0.0)
+
+	assert_int(_interaction.hold_primary(0.016)).is_equal(Combat.STONE_SWORD_DAMAGE)
+	_interaction.combat.update(Combat.COOLDOWN)
+	assert_int(_interaction.hold_primary(0.016)).is_equal(Combat.STONE_SWORD_DAMAGE)
+
+	assert_bool(boar.is_hittable()).is_false()
+	assert_int(_inventory().count_of(ItemTable.BOAR_MEAT)).is_equal(1)
+	assert_array(_boars().boars).is_empty()
+
+
+func test_a_boar_blow_hurts_and_respawn_takes_the_boars_away() -> void:
+	var boar: Boar = _boars().spawn_at(_player.global_position + Vector3(0.0, 0.0, -0.8), BoarBrain.Form.NIGHT)
+	for _tick: int in 3:
+		await get_tree().physics_frame
+
+	assert_int(_health().points).is_equal(Health.MAX - BoarBrain.NIGHT_DAMAGE)
+
+	_player.landed.emit(40.0)
+	(_game.get_node("DeathLayer/Death") as DeathScreen).respawn_requested.emit()
+
+	assert_array(_boars().boars).is_empty()
+	await get_tree().process_frame
+	assert_bool(is_instance_valid(boar)).is_false()
+
+
+func test_no_boar_comes_out_while_the_dragon_is_awake() -> void:
+	var center: Vector3i = _world.arena_center()
+	assert_bool(_boars().blocked).is_false()
+
+	_player.teleport(Vector3(center.x + 0.5, center.y + 1.0, center.z + 0.5))
+	for _tick: int in 3:
+		await get_tree().physics_frame
+	await get_tree().process_frame
+
+	assert_bool(_boars().blocked).is_true()
+	_boars().call("_physics_process", BoarSpawner.SPAWN_SECONDS)
+	assert_array(_boars().boars).is_empty()

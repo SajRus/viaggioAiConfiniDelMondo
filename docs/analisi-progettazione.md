@@ -451,7 +451,8 @@ La 5c rende la sopravvivenza più viva: bisogna mangiare, il giorno si alterna a
 - **Comportamento:** vaga a caso, a 2 blocchi al secondo, finché il giocatore è oltre 12 blocchi. Entro 12 blocchi lo carica, a 4,5 blocchi al secondo. Toccando il giocatore gli fa il danno della sua forma e lo spinge indietro, poi aspetta 1,5 s prima di poter colpire ancora.
 - **Movimento:** usa la fisica del giocatore e salta i gradini di un blocco. A differenza del portatore di mondi non rompe blocchi: un muro di due blocchi lo ferma. Così il giocatore si può proteggere costruendo.
 - **Comparsa:** in sopravvivenza ci sono al massimo 8 cinghiali. Ogni 10 secondi, se sono meno di 8, ne compare uno su un blocco d'erba tra 24 e 40 blocchi dal giocatore, mai sulle piattaforme dell'arena e dell'altare. Non compaiono durante uno scontro con un boss. La forma dipende dall'ora in cui compare: all'alba e al tramonto un cinghiale già in campo non cambia forma.
-- **Scomparsa:** un cinghiale oltre 64 blocchi dal giocatore sparisce. I cinghiali non si salvano: ricaricando, il mondo si ripopola da capo.
+- **Scomparsa:** un cinghiale oltre 64 blocchi dal giocatore sparisce. I cinghiali non si salvano: ricaricando, il mondo si ripopola da capo. Alla rinascita, come i boss, i cinghiali in campo spariscono.
+- Le distanze di comparsa, carica e scomparsa si misurano in orizzontale. Vagando, un cinghiale cambia direzione a caso ogni 2–5 secondi.
 
 ### Salvataggio
 
