@@ -101,6 +101,15 @@ func test_no_dragon_wakes_in_creative() -> void:
 	assert_array(get_tree().get_nodes_in_group(Boss.GROUP)).is_empty()
 
 
+
+func test_no_boar_comes_out_in_creative() -> void:
+	var boars: BoarSpawner = _runner.scene().get_node("BoarSpawner")
+
+	boars.call("_physics_process", BoarSpawner.SPAWN_SECONDS * 2.0)
+
+	assert_array(boars.boars).is_empty()
+	assert_int(boars.get_child_count()).is_equal(0)
+
 func test_breaking_a_block_updates_data_mesh_and_collision() -> void:
 	await _look_down()
 	var cell: Vector3i = _interaction.target.block

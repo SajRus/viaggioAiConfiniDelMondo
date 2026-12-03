@@ -30,6 +30,7 @@ var _message_left: float = 0.0
 @onready var _arena: DragonArena = $DragonArena
 @onready var _bearer: BearerSpawner = $BearerSpawner
 @onready var _day_night: DayNight = $DayNight
+@onready var _boars: BoarSpawner = $BoarSpawner
 
 
 func _ready() -> void:
@@ -61,6 +62,7 @@ func _process(delta: float) -> void:
 	_compass.text = Compass.text(_player.yaw, _player.global_position)
 	_day_night.advance(delta)
 	if inventory != null:
+		_boars.blocked = _arena.dragon != null or _bearer.bearer != null
 		hunger.update(delta, health)
 		health.update(delta, hunger.allows_regen())
 		play_seconds += delta
@@ -93,6 +95,7 @@ func _setup_survival() -> void:
 	altar.gems_placed.connect(_bearer.summon)
 	_bearer.hit_player.connect(_on_boss_hit)
 	_bearer.bearer_defeated.connect(_on_bearer_defeated)
+	_boars.hit_player.connect(_on_boss_hit)
 	_victory.continue_requested.connect(_on_continue_requested)
 
 
@@ -108,6 +111,7 @@ func _on_world_loaded() -> void:
 	if is_survival():
 		_arena.setup(_world.data, _world.arena_center(), TerrainGenerator.ARENA_HALF, inventory, _player)
 		_bearer.setup(_world.data, _world.manager, _player)
+		_boars.setup(_world.data, _player, _day_night.cycle, inventory)
 		_restore_journey()
 	_player.teleport(_session.player_position if _session.has_player_position else _world.spawn_point())
 	_player.process_mode = Node.PROCESS_MODE_INHERIT
@@ -169,6 +173,7 @@ func _on_respawn_requested() -> void:
 	hunger.restore()
 	_arena.calm()
 	_bearer.calm()
+	_boars.calm()
 	_player.teleport(_world.spawn_point())
 	_death.close()
 	_pause.enabled = true

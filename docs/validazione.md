@@ -150,7 +150,7 @@ La misura dei 60 FPS durante i due combattimenti, prevista nei test della 5b, è
 
 ## Prestazioni dei combattimenti della 5b
 
-`tools/qa/fight_perf.tscn` carica il seed 1234 in sopravvivenza e misura 30 secondi di combattimento con il drago, poi 30 secondi con il portatore di mondi. Per il drago il giocatore sta al centro dell'arena; per il gigante, posate le 7 gemme, aspetta 12 blocchi a sud dell'altare. Il giocatore resta fermo e non muore, e la telecamera segue il boss. Ogni esecuzione aggiunge due righe a `user://fight_perf_log.csv`.
+`tools/qa/fight_perf.tscn` carica il seed 1234 in sopravvivenza e misura 30 secondi di combattimento con il drago, poi 30 secondi con il portatore di mondi. Per il drago il giocatore sta al centro dell'arena; per il gigante, posate le 7 gemme, aspetta 12 blocchi a sud dell'altare. Il giocatore resta fermo e non muore, e la telecamera segue il boss. Ogni esecuzione aggiungeva due righe a `user://fight_perf_log.csv`; dalla 5c lo strumento misura anche i cinghiali e ne aggiunge tre, vedi la sezione seguente.
 
 ```sh
 "$GODOT_BIN" --path . res://tools/qa/fight_perf.tscn --resolution 1920x1080
@@ -168,6 +168,12 @@ Apple M1, Metal, build di debug dell'editor, 1920 × 1080, con vsync, alimentazi
 Nella prima esecuzione la fase del gigante non è arrivata in fondo per un errore dello strumento, poi corretto: il giocatore cadeva dalla posizione di attesa e moriva, e la schermata di morte metteva in pausa la misura.
 
 Un frame costa circa 7 ms durante entrambi i combattimenti, meno della metà dei 16,7 ms di un frame a 60 FPS. Il criterio dei 60 FPS a 1080p è rispettato. Nella quarta esecuzione è ricomparso una volta il blocco di circa 1 s già descritto per la misura dell'MVP, con la finestra che non era sincronizzata: non dipende dai combattimenti.
+
+## Prestazioni dei cinghiali della 5c
+
+Dalla 5c `tools/qa/fight_perf.tscn` misura, dopo i due boss, altri 30 secondi con 8 cinghiali in campo. Il gigante sparisce, il giocatore torna al centro del mondo e i cinghiali compaiono a 10 blocchi da lui, così lo caricano subito; uno su due è notturno. La telecamera segue il cinghiale più vicino. Il comando è lo stesso.
+
+Criterio: 60 FPS a 1080p. Da misurare sul Mac.
 
 ## Export macOS
 

@@ -1,0 +1,109 @@
+extends GdUnitTestSuite
+
+const GROUND: int = 10
+const START: Vector3 = Vector3(8.5, GROUND, 24.5)
+
+var _world: FlatWorld
+var _prey: Node3D
+var _boar: Boar
+
+
+func before_test() -> void:
+	_world = FlatWorld.new(self, 3, GROUND)
+	_prey = auto_free(Node3D.new())
+	add_child(_prey)
+
+
+func after_test() -> void:
+	_world.free_nodes()
+
+
+func _bring_out(prey_feet: Vector3, form: BoarBrain.Form = BoarBrain.Form.DAY) -> void:
+	_prey.global_position = prey_feet
+	_boar = auto_free(Boar.new())
+	_boar.setup(_world.data, START, _prey, form)
+	add_child(_boar)
+
+
+func _run_ticks(ticks: int) -> void:
+	for _tick: int in ticks:
+		await get_tree().physics_frame
+
+
+func test_can_be_struck_like_a_boss() -> void:
+	_bring_out(Vector3(8.5, GROUND, 4.5))
+
+	assert_bool(_boar.is_in_group(Boss.GROUP)).is_true()
+	assert_bool(_boar.is_hittable()).is_true()
+	assert_bool(_boar.hitbox().has_point(START + Vector3.UP * 0.5)).is_true()
+	assert_bool(_boar.hitbox().has_point(START + Vector3.UP * 1.2)).is_false()
+
+
+func test_charges_the_player_and_strikes_with_a_push() -> void:
+	var blows: Array[int] = []
+	var pushes: Array[Vector3] = []
+	_bring_out(Vector3(8.5, GROUND, 18.5))
+	_boar.hit_player.connect(func(damage: int, push: Vector3) -> void:
+		blows.append(damage)
+		pushes.append(push))
+
+	await _run_ticks(200)
+
+	assert_float(_boar.feet().z).is_between(18.0, 20.0)
+	assert_float(_boar.feet().y).is_equal_approx(GROUND, 0.02)
+	# The prey never moves: a blow on contact, then one every 1.5 s.
+	assert_array(blows).is_equal([2, 2] as Array[int])
+	assert_float(pushes[0].z).is_less(0.0)
+	assert_float(pushes[0].y).is_equal(BoarBrain.PUSH_LIFT)
+
+
+func test_the_night_boar_is_stronger() -> void:
+	var blows: Array[int] = []
+	_bring_out(Vector3(8.5, GROUND, 23.0), BoarBrain.Form.NIGHT)
+	_boar.hit_player.connect(func(damage: int, _push: Vector3) -> void: blows.append(damage))
+
+	await _run_ticks(20)
+
+	assert_int(_boar.brain.health).is_equal(30)
+	assert_array(blows).is_equal([3] as Array[int])
+
+
+func test_jumps_a_step_of_one_block() -> void:
+	for z: int in 22:
+		for x: int in 48:
+			_world.data.set_block_world(x, GROUND, z, BlockTable.STONE)
+	_world.rebuild()
+	_bring_out(Vector3(8.5, GROUND + 1, 14.5))
+
+	await _run_ticks(180)
+
+	assert_float(_boar.feet().z).is_less(20.0)
+	assert_float(_boar.feet().y).is_equal_approx(GROUND + 1, 0.02)
+
+
+func test_a_wall_of_two_blocks_stops_it_and_stays_whole() -> void:
+	for x: int in 48:
+		_world.data.set_block_world(x, GROUND, 21, BlockTable.STONE)
+		_world.data.set_block_world(x, GROUND + 1, 21, BlockTable.STONE)
+	_world.rebuild()
+	_bring_out(Vector3(8.5, GROUND, 14.5))
+
+	await _run_ticks(120)
+
+	assert_float(_boar.feet().z).is_greater(22.0)
+	assert_int(_world.data.get_block_world(8, GROUND + 1, 21)).is_equal(BlockTable.STONE)
+
+
+func test_defeated_it_flashes_and_frees_itself() -> void:
+	var defeats: Array[int] = [0]
+	_bring_out(Vector3(8.5, GROUND, 4.5))
+	_boar.defeated.connect(func() -> void: defeats[0] += 1)
+
+	assert_int(_boar.take_hit(Combat.STONE_SWORD_DAMAGE)).is_equal(5)
+	assert_int(_boar.take_hit(Combat.STONE_SWORD_DAMAGE)).is_equal(5)
+	assert_int(_boar.take_hit(Combat.STONE_SWORD_DAMAGE)).is_equal(0)
+	assert_bool(_boar.is_hittable()).is_false()
+	await get_tree().create_timer(Boar.FLASH_SECONDS * 2.0).timeout
+
+	assert_int(defeats[0]).is_equal(1)
+	assert_bool(is_instance_valid(_boar)).is_false()
