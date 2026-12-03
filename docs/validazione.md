@@ -207,7 +207,7 @@ Nell'accampamento un frame costa circa 11 ms: anche l'1% più lento, 14,6 ms, re
 
 ## Playtest della sottofase 5c
 
-Il gate 5c attende l'approvazione di Sajmir.
+**Gate 5c approvato da Sajmir il 3 dicembre 2026.**
 
 Sul Mac, con il gioco avviato dal progetto e un mondo in sopravvivenza, per almeno un giorno completo di 20 minuti. Sajmir ha riportato il 3 dicembre 2026 che funziona tutto.
 
