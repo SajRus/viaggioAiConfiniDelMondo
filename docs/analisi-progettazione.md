@@ -71,6 +71,18 @@ Richieste dal playtest della 5b, dove trovare l'altare e ingrandire la finestra 
 | RF-31 | La finestra si apre ingrandita; F11 passa al tutto schermo e torna indietro | Could |
 | RF-32 | Indicatore della direzione e della posizione del giocatore | Could |
 
+### Sottofase 5d: costruire e addomesticare
+
+Richieste da Sajmir dopo il gate 5c. Valgono in sopravvivenza; torce e staccionate anche in creativa. Vedi "Progettazione della sottofase 5d".
+
+| ID | Requisito | Priorità |
+| --- | --- | --- |
+| RF-33 | Cinque ricette nuove: torcia, mattoni di pietra, ciotola, zuppa di mele, staccionata | Should |
+| RF-34 | Torce che si piazzano e illuminano intorno | Should |
+| RF-35 | Staccionate che si uniscono e non si scavalcano | Should |
+| RF-36 | Cinghiali addomesticati con la zuppa di mele, che seguono e difendono il giocatore | Could |
+| RF-37 | Alla vittoria il giocatore riceve le 7 gemme e le può piazzare come blocchi | Should |
+
 ## Requisiti non funzionali
 
 Il gioco deve girare a 60 FPS sul Mac di sviluppo. Senza build web cade il vincolo del renderer Compatibility: si parte con il renderer predefinito (Forward+) e lo si conferma nel PoC 2. I target sotto sono ipotesi di progetto: i PoC li confermano o li correggono.
@@ -493,6 +505,124 @@ Non serve un PoC: nessuno dei rischi tecnici è nuovo, e il ciclo giorno/notte c
 - [x] Il ciclo giorno/notte (RF-11) entra nella 5c: 20 minuti, notte molto scura
 - [x] I cinghiali compaiono sempre, di giorno e di notte, nella forma dell'ora
 
+## Progettazione della sottofase 5d: costruire e addomesticare
+
+La 5d dà al giocatore di che costruire una casa, illuminarla di notte e recintare un cinghiale amico; alla fine del viaggio le gemme tornano a lui. Parte dopo il gate 5c. È in analisi: attende il gate di analisi.
+
+### Ricette (RF-33)
+
+Si aggiungono alla lista dell'inventario, dopo le spade, nell'ordine della tabella.
+
+| Ricetta | Ingredienti | Risultato |
+| --- | --- | --- |
+| Torcia | 2 assi | 4 torce |
+| Mattoni di pietra | 2 pietra e 1 sabbia | 5 mattoni di pietra |
+| Ciotola | 3 tronchi | 1 ciotola |
+| Zuppa di mele | 2 mele e 1 ciotola | 1 zuppa di mele |
+| Staccionata | 5 assi | 10 staccionate |
+
+- La ciotola e la zuppa sono oggetti, non blocchi: si impilano fino a 64 e non si piazzano.
+- La zuppa serve solo ad addomesticare e non si mangia; la ciotola torna nell'inventario quando la zuppa si usa, e si perde se l'inventario è pieno.
+- I mattoni di pietra sono il blocco già esistente: a mano non si rompono, con un piccone sì.
+
+| Oggetto o blocco | ID |
+| --- | --- |
+| Torcia, in piedi | blocco 18 |
+| Torcia, su una parete a nord, est, sud, ovest | blocchi 19–22 |
+| Staccionata | blocco 23 |
+| Blocco della Gemma del Confine | blocco 24 |
+| Ciotola | oggetto 269 |
+| Zuppa di mele | oggetto 270 |
+
+Le quattro torce a parete sono blocchi distinti perché un blocco è un solo byte e non ha spazio per l'orientamento. Nell'inventario esiste solo la torcia: rotta, ogni torcia ridà una torcia.
+
+### Torce (RF-34)
+
+- Il clic destro con la torcia sulla faccia superiore di un blocco la piazza in piedi; su una faccia laterale la appoggia alla parete. Sotto un blocco non si piazza.
+- La torcia non è solida: il giocatore e i cinghiali ci passano attraverso, e il mirino la seleziona per romperla. Si rompe subito, a mano, come le foglie.
+- Se il giocatore rompe il blocco che la regge, la torcia cade e torna nel suo inventario. Se lo rompe il portatore di mondi, la torcia si perde, come i blocchi che lui rompe.
+- Si vede come un bastoncino di legno largo 2/16 di blocco e alto 10/16, con la punta accesa, inclinato verso la parete se è appoggiato.
+- Fa luce: una luce calda puntiforme con raggio di 8 blocchi, senza ombre. Per le prestazioni sono accese solo le 16 torce più vicine al giocatore, ricalcolate quando il giocatore cambia blocco o una torcia si piazza o si rompe. Di notte basta una torcia a illuminare una stanza.
+- Torce e staccionate ci sono anche in creativa: la hotbar creativa passa da 8 a 10 blocchi, con la torcia e la staccionata dopo il vetro, e si sceglie con i tasti da 1 a 0 o con la rotella. La hotbar della sopravvivenza resta di 8 caselle, le prime dell'inventario.
+
+### Staccionate (RF-35)
+
+- Un paletto centrale largo 4/16 di blocco, alto un blocco, con due assi orizzontali verso ogni vicino che sia una staccionata o un blocco pieno. La forma si calcola dai vicini al momento del meshing, non si salva.
+- Come collisione occupa l'intera cella ed è alta 1,5 blocchi: il giocatore, che salta 1,47 blocchi, e i cinghiali non la scavalcano. Un recinto chiuso tiene dentro un cinghiale.
+- Si rompe in 1,5 s a mano, come le assi, e ridà una staccionata. Il portatore di mondi la rompe come ogni blocco.
+- La texture è quella delle assi.
+
+### Cinghiali addomesticati (RF-36)
+
+- Il clic destro con la zuppa di mele, mirando un cinghiale selvatico entro 3,5 blocchi come per colpirlo, lo addomestica: la zuppa si consuma, il cinghiale non attacca più il giocatore e mostra un collare rosso. Vale per entrambe le forme, che restano quelle della comparsa.
+- **Segue** il giocatore: oltre 4 blocchi cammina verso di lui, alla velocità della carica; entro 3 si ferma. Salta i gradini come i selvatici e si ferma davanti alle staccionate e ai muri di due blocchi. Oltre 32 blocchi, per esempio dopo una rinascita, ricompare accanto al giocatore.
+- **Difende**: quando un cinghiale selvatico è a 10 blocchi dal giocatore o meno, il cinghiale addomesticato più vicino lo carica e lo colpisce al contatto con il danno della sua forma, una volta ogni 1,5 s, finché è sconfitto. Un selvatico sconfitto così lascia comunque la carne al giocatore.
+- I selvatici attaccano solo il giocatore, non i cinghiali addomesticati. I boss non li attaccano. Il giocatore non li può colpire: i suoi colpi li attraversano. Quindi un cinghiale addomesticato non muore.
+- Al massimo 4 cinghiali addomesticati; oltre, la zuppa non ha effetto e un messaggio lo dice. Non contano negli 8 selvatici.
+- Non spariscono oltre 64 blocchi né alla rinascita, e si salvano.
+
+### Le gemme della vittoria (RF-37)
+
+- Sconfitto il portatore di mondi, il giocatore riceve le 7 gemme, una per tipo. Se l'inventario non ha posto, le gemme che mancano arrivano appena si libera spazio, come la Gemma del Confine del drago.
+- Da quel momento le gemme si piazzano con il clic destro come blocchi: ogni gemma madre come il suo blocco gemma, la Gemma del Confine come un blocco nuovo, il blocco della Gemma del Confine. Prima della vittoria le gemme non si piazzano.
+- Un blocco gemma rotto ridà la sua gemma, in 1,5 s, come oggi. Il blocco della Gemma del Confine fa lo stesso.
+- Sull'altare le gemme restano posate: il clic destro sull'altare continua a dire che lo sono, e non chiama un altro gigante.
+- Un salvataggio in cui il portatore di mondi era già sconfitto prima della 5d riceve le 7 gemme al primo caricamento.
+
+### Meshing e collisione
+
+Torce e staccionate sono i primi blocchi che non sono cubi.
+
+- Il registro dei blocchi distingue i blocchi a cubo dai blocchi con forma. Un blocco con forma non nasconde le facce dei vicini.
+- Le forme si emettono come piccoli parallelepipedi nella superficie trasparente della mesh, con le stesse texture dell'atlante. Nessuna allocazione in più nel ciclo caldo: i parallelepipedi di ogni forma sono costanti.
+- La collisione dei chunk oggi nasce dalle facce della mesh. Le facce delle torce si escludono; per ogni staccionata si aggiunge un parallelepipedo alto 1,5 blocchi. Il salto dei cinghiali e del portatore di mondi tiene conto dell'altezza delle staccionate.
+
+### Salvataggio
+
+Due sezioni nuove, solo in sopravvivenza, prima di `WRLD`. Il formato resta alla versione 2 e si aggiunge un file d'esempio. I blocchi nuovi entrano in `WRLD` con i loro ID, senza cambiarla.
+
+- `PETS`: il numero dei cinghiali addomesticati, u8 da 0 a 4, poi per ognuno la forma u8 e la posizione dei piedi in tre float. Un numero oltre 4, una forma sconosciuta o una lunghezza che non torna si rifiutano. Senza `PETS` non ci sono cinghiali addomesticati.
+- `GIFT`: 1 byte, un bit per ognuna delle 7 gemme della vittoria ancora da consegnare. Senza `GIFT`, se il portatore di mondi è sconfitto, le 7 gemme sono tutte da consegnare; altrimenti nessuna.
+
+### Texture
+
+Servono la torcia (casella 36), la ciotola (37), la zuppa di mele (38) e il blocco della Gemma del Confine (39). La staccionata usa le assi. Fino alle immagini di Sajmir si usano segnaposto. Il collare del cinghiale è un cubo colorato.
+
+### Rischi e PoC della 5d
+
+| Rischio | Impatto | Mitigazione |
+| --- | --- | --- |
+| I blocchi con forma rallentano il meshing, il rischio principale del progetto | Alto | PoC 7 prima dello sviluppo |
+| 16 luci puntiformi abbassano il frame rate | Medio | PoC 7; luci senza ombre; il numero si abbassa se la misura lo chiede |
+| La collisione alta 1,5 delle staccionate non combacia con la mesh o fa inciampare | Medio | Unit test sulla collisione, come per il giocatore nella fase 1 |
+| Il cinghiale che segue resta incastrato | Basso | Oltre 32 blocchi ricompare accanto al giocatore |
+
+**PoC 7: blocchi con forma e luci.** Un progetto Godot separato, sul mondo di 16 × 16 chunk:
+
+- un chunk pieno di torce e staccionate si ricostruisce entro RNF-04;
+- il mondo intero con 200 torce e 200 staccionate sparse si genera entro RNF-03;
+- con 16 luci accese a 1080p il frame resta sotto i 16,7 ms.
+
+Se il PoC fallisce cambia il design: per esempio torce senza luce vera, o staccionate a cubo.
+
+### Test e gate 5d
+
+- Unit test: ricette nuove, piazzamento e caduta delle torce, scelta delle 16 torce accese, forma delle staccionate secondo i vicini, collisione alta 1,5, cinghiale addomesticato che segue e difende, gemme da consegnare, gemme piazzate e rotte, sezioni `PETS` e `GIFT` e file d'esempio, salvataggi vecchi con il gigante sconfitto.
+- Test di integrazione: addomesticare con il clic destro; la hotbar creativa con 10 blocchi e i tasti da 1 a 0; un recinto di staccionate tiene dentro un cinghiale; alla vittoria arrivano le 7 gemme.
+- Misura delle prestazioni con 16 torce accese e 4 cinghiali addomesticati: 60 FPS a 1080p.
+- Playtest sul Mac: costruire una casa di mattoni con torce, passarci una notte, addomesticare un cinghiale e recintarlo, salvare e ricaricare; vincere e piazzare le 7 gemme.
+- Gate di analisi della 5d, poi gate del PoC 7, poi gate 5d: RF-33–37 completi, test verdi, playtest superato.
+
+### Decisioni di Sajmir
+
+- [x] La torcia si piazza e fa luce
+- [x] Il cinghiale addomesticato segue e difende il giocatore
+- [x] La staccionata è fatta di paletti che si uniscono, alta 1,5 come collisione
+- [x] Alla vittoria le 7 gemme si piazzano come blocchi gemma
+- [x] La zuppa non si mangia e la ciotola torna indietro
+- [x] Al massimo 4 cinghiali addomesticati
+- [x] Torce e staccionate anche in creativa: la hotbar creativa passa a 10 blocchi
+
 ## Comodità dopo la fase 2
 
 ### Finestra (RF-31)
@@ -520,6 +650,7 @@ Il lavoro procede in cinque fasi, l'ultima divisa in tre sottofasi, ognuna chius
 | 5a. Sopravvivenza | Analisi, sviluppo, QA di RF-20, 21, 25 e 26 | Gate 5a: Must completati, test verdi, playtest superato |
 | 5b. Il viaggio | Analisi, PoC 5 e 6, sviluppo, QA di RF-22, 23, 24, 29 e 30 | Gate 5b: RF-22, 23, 24 e 29 completi, test verdi, viaggio completo nel playtest |
 | 5c. Fame, notte e nemici | Analisi, sviluppo, QA di RF-11, 27 e 28 | Gate di analisi approvato da Sajmir; gate 5c: RF-11, 27 e 28 completi, test verdi, playtest superato |
+| 5d. Costruire e addomesticare | Analisi, PoC 7, sviluppo, QA di RF-33–37 | Gate di analisi e gate del PoC 7 approvati da Sajmir; gate 5d: RF-33–37 completi, test verdi, playtest superato |
 
 Se un gate non passa si torna alla fase precedente: un PoC fallito cambia il design, non si aggira dentro l'MVP.
 
