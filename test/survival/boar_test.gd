@@ -107,3 +107,45 @@ func test_defeated_it_flashes_and_frees_itself() -> void:
 
 	assert_int(defeats[0]).is_equal(1)
 	assert_bool(is_instance_valid(_boar)).is_false()
+
+
+func test_a_tamed_boar_wears_a_collar_and_blows_pass_through_it() -> void:
+	_bring_out(Vector3(8.5, GROUND, 22.5))
+	var parts: int = _boar.body.get_child(1).get_child_count()
+
+	_boar.tame()
+
+	assert_bool(_boar.is_in_group(Boss.GROUP)).is_false()
+	assert_bool(_boar.is_hittable()).is_false()
+	assert_int(_boar.take_hit(5)).is_equal(0)
+	assert_int(_boar.brain.health).is_equal(BoarBrain.DAY_HEALTH)
+	assert_int(_boar.body.get_child(1).get_child_count()).is_equal(parts + 1)
+
+
+func test_a_tamed_boar_follows_without_striking_the_player() -> void:
+	var blows: Array[int] = []
+	_bring_out(Vector3(8.5, GROUND, 14.5))
+	_boar.tame()
+	_boar.hit_player.connect(func(damage: int, _push: Vector3) -> void: blows.append(damage))
+
+	await _run_ticks(200)
+
+	# It stops between three and four blocks from the player.
+	assert_float(_boar.feet().z).is_between(17.4, 18.6)
+	assert_array(blows).is_empty()
+
+
+func test_a_tamed_boar_fights_its_enemy_to_the_end() -> void:
+	_bring_out(Vector3(8.5, GROUND, 4.5))
+	_boar.tame()
+	# Not auto-freed: once defeated it frees itself.
+	var wild: Boar = Boar.new()
+	wild.setup(_world.data, Vector3(8.5, GROUND, 30.5), _boar.body, BoarBrain.Form.DAY)
+	add_child(wild)
+	_boar.enemy = wild
+
+	await _run_ticks(600)
+
+	# Ten points of health, two damage a blow, a blow every 1.5 s.
+	assert_bool(is_instance_valid(wild)).is_false()
+	assert_int(_boar.brain.health).is_equal(BoarBrain.DAY_HEALTH)

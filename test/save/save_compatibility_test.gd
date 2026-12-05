@@ -134,3 +134,28 @@ func test_version_2_hungry_save_keeps_hunger_and_journey() -> void:
 	assert_bool(state.gems_placed).is_true()
 	assert_int(state.play_seconds).is_equal(4321)
 	assert_str(SaveFixtures.sha256(state.blocks)).is_equal(SaveFixtures.WORLD_SHA256)
+
+
+func test_saves_without_tamed_boars_section_have_none() -> void:
+	for path: String in [SaveFixtures.V2_SURVIVAL, SaveFixtures.V2_JOURNEY, SaveFixtures.V2_HUNGRY]:
+		var state: WorldSave = SaveCodec.decode(FileAccess.get_file_as_bytes(path))
+
+		assert_int(state.pet_forms.size()).is_equal(0)
+
+
+func test_version_2_pets_save_keeps_the_tamed_boars_and_the_rest() -> void:
+	var state: WorldSave = SaveCodec.decode(FileAccess.get_file_as_bytes(SaveFixtures.V2_PETS))
+
+	assert_int(state.source_version).is_equal(2)
+	assert_array(Array(state.pet_forms)).is_equal([BoarBrain.Form.DAY, BoarBrain.Form.NIGHT])
+	assert_array(Array(state.pet_feet)).is_equal([Vector3(132.5, 45.0, 126.5), Vector3(128.5, 45.0, 124.5)])
+	assert_int(state.hunger).is_equal(5)
+	assert_int(state.day_seconds).is_equal(300)
+	assert_bool(state.dragon_defeated).is_true()
+	assert_str(SaveFixtures.sha256(state.blocks)).is_equal(SaveFixtures.WORLD_SHA256)
+
+
+func test_the_pets_save_is_written_back_byte_for_byte() -> void:
+	var bytes: PackedByteArray = FileAccess.get_file_as_bytes(SaveFixtures.V2_PETS)
+
+	assert_bool(SaveCodec.encode(SaveCodec.decode(bytes)) == bytes).is_true()

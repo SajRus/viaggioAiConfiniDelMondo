@@ -3,6 +3,8 @@ extends Node
 
 ## Survival: a right click on the altar at [param cell], which places nothing.
 signal altar_used(cell: Vector3i)
+## A line to show the player, such as why a boar could not be tamed.
+signal notice(text: String)
 
 const REACH: float = 5.0
 const HIGHLIGHT_GROWTH: float = 0.006
@@ -23,6 +25,8 @@ var inventory: Inventory = null:
 		hotbar.slots = Hotbar.BLOCKS.size() if value == null else Inventory.HOTBAR_SLOTS
 ## Set in survival: food is eaten into it.
 var hunger: Hunger = null
+## Set in survival: the apple soup tames its wild boars.
+var boars: BoarSpawner = null
 ## Rolls for the apples in the leaves; tests seed it.
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var target: VoxelHit = null
@@ -154,8 +158,9 @@ func release_break() -> void:
 	_crack.visible = false
 
 
-## The right click: uses the altar, eats the selected food or places the
-## selected block. True when it ate or placed.
+## The right click: uses the altar, tames the aimed boar with the apple soup,
+## eats the selected food or places the selected block. True when it tamed,
+## ate or placed.
 func place_target() -> bool:
 	update_target()
 	if _manager == null:
@@ -165,6 +170,8 @@ func place_target() -> bool:
 			altar_used.emit(target.block)
 			return false
 	var item: int = selected_item()
+	if item == ItemTable.APPLE_SOUP:
+		return _feed_soup()
 	if hunger != null and ItemTable.is_food(item):
 		if not hunger.eat(item):
 			return false
@@ -176,6 +183,24 @@ func place_target() -> bool:
 		return false
 	if inventory != null:
 		inventory.take_one(hotbar.selected_index)
+	return true
+
+
+## Tames the wild boar aimed within reach: the soup is used and its bowl comes
+## back, lost when the inventory is full.
+func _feed_soup() -> bool:
+	if boars == null or inventory == null:
+		return false
+	var boar: Boar = aimed_boss() as Boar
+	if boar == null or boar.tamed:
+		return false
+	if boars.pets.size() >= BoarSpawner.MAX_PETS:
+		notice.emit("Hai già %d cinghiali amici: questo non si lascia addomesticare" % BoarSpawner.MAX_PETS)
+		return false
+	if not boars.tame(boar):
+		return false
+	inventory.take_one(hotbar.selected_index)
+	inventory.add(ItemTable.BOWL, 1)
 	return true
 
 

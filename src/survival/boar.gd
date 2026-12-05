@@ -3,7 +3,9 @@ extends Boss
 
 ## A wild boar (RF-28) of colored cubes. It moves with the player's physics and
 ## jumps steps of one block; it is struck like the bosses. Once defeated it
-## flashes one last time and frees itself.
+## flashes one last time and frees itself. Tamed (RF-36), it wears a red
+## collar, follows its prey instead of charging it, and fights the wild boar
+## in [member enemy]; blows pass through it.
 
 signal hit_player(damage: int, push: Vector3)
 signal defeated
@@ -17,6 +19,7 @@ const COLOR_DAY_EYES: Color = Color(0.05, 0.05, 0.05)
 const COLOR_NIGHT_EYES: Color = Color(1.0, 0.1, 0.05)
 const NIGHT_EYES_GLOW: float = 4.0
 const COLOR_FLASH: Color = Color(1.0, 0.25, 0.25)
+const COLOR_COLLAR: Color = Color(0.85, 0.08, 0.08)
 const FLASH_SECONDS: float = 0.15
 const STRIDE_SPEED: float = 10.0
 const STRIDE_ANGLE: float = 0.6
@@ -30,6 +33,9 @@ var brain: BoarBrain
 var prey: Node3D
 ## Collides with the world like the player. It moves; this node stays put.
 var body: CharacterBody3D = CharacterBody3D.new()
+var tamed: bool = false
+## Tamed only: the wild boar to charge, or null.
+var enemy: Boar = null
 
 var _world: WorldData
 var _flash_left: float = 0.0
@@ -81,6 +87,27 @@ func _ready() -> void:
 	_add_box(_model, Vector3(0.06, 0.16, 0.06), Vector3(0.18, 0.55, -0.76), tusk)
 	_add_box(_model, Vector3(0.1, 0.08, 0.04), Vector3(-0.15, 0.8, -0.7), eyes)
 	_add_box(_model, Vector3(0.1, 0.08, 0.04), Vector3(0.15, 0.8, -0.7), eyes)
+	if tamed:
+		_add_collar()
+
+
+func _enter_tree() -> void:
+	if not tamed:
+		super()
+
+
+## Makes the boar a friend for good: out of the bosses, with a collar.
+func tame() -> void:
+	tamed = true
+	remove_from_group(Boss.GROUP)
+	if is_node_ready():
+		_add_collar()
+
+
+## Moves the boar at once, as after the player went far away.
+func teleport(feet_position: Vector3) -> void:
+	body.global_position = feet_position
+	body.velocity = Vector3.ZERO
 
 
 func feet() -> Vector3:
@@ -92,10 +119,12 @@ func hitbox() -> AABB:
 
 
 func is_hittable() -> bool:
-	return brain.health > 0
+	return brain.health > 0 and not tamed
 
 
 func take_hit(damage: int) -> int:
+	if tamed:
+		return 0
 	var dealt: int = brain.take_hit(damage)
 	if dealt == 0:
 		return 0
@@ -109,10 +138,14 @@ func _physics_process(delta: float) -> void:
 	if _world == null or prey == null or brain.health == 0:
 		return
 	var goal: Vector3 = prey.global_position
-	var walk: Vector3 = brain.velocity(delta, feet(), goal)
-	if brain.strike(feet(), goal):
-		var away: Vector3 = Vector3(goal.x - feet().x, 0.0, goal.z - feet().z).normalized()
-		hit_player.emit(BoarBrain.damage_of(brain.form), away * BoarBrain.PUSH_SPEED + Vector3.UP * BoarBrain.PUSH_LIFT)
+	var walk: Vector3 = Vector3.ZERO
+	if tamed:
+		walk = _defend(delta, goal)
+	else:
+		walk = brain.velocity(delta, feet(), goal)
+		if brain.strike(feet(), goal):
+			var away: Vector3 = Vector3(goal.x - feet().x, 0.0, goal.z - feet().z).normalized()
+			hit_player.emit(BoarBrain.damage_of(brain.form), away * BoarBrain.PUSH_SPEED + Vector3.UP * BoarBrain.PUSH_LIFT)
 	if walk != Vector3.ZERO:
 		_model.rotation.y = atan2(-walk.x, -walk.z)
 	var wants_jump: bool = body.is_on_floor() and BoarBrain.wants_jump(_world, feet(), walk)
@@ -134,6 +167,24 @@ func _process(delta: float) -> void:
 	_hide.albedo_color = COLOR_FLASH if _flash_left > 0.0 else (COLOR_NIGHT if night else COLOR_DAY)
 	if brain.health == 0 and _flash_left == 0.0:
 		queue_free()
+
+
+## Follows the player, or charges [member enemy] and strikes it on contact.
+func _defend(delta: float, player: Vector3) -> Vector3:
+	if enemy != null and not is_instance_valid(enemy):
+		enemy = null
+	if enemy != null and not enemy.is_hittable():
+		enemy = null
+	var target: Vector3 = Vector3.INF if enemy == null else enemy.feet()
+	var walk: Vector3 = brain.tamed_velocity(delta, feet(), player, target)
+	if enemy != null and brain.strike_boar(feet(), target):
+		enemy.take_hit(BoarBrain.damage_of(brain.form))
+	return walk
+
+
+## A band round the neck, a little wider than the head, just before the body.
+func _add_collar() -> void:
+	_add_box(_model, Vector3(0.62, 0.5, 0.08), Vector3(0.0, 0.68, -0.43), _material(COLOR_COLLAR))
 
 
 func _add_box(parent: Node3D, size: Vector3, center: Vector3, material: Material) -> void:

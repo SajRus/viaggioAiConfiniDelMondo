@@ -25,6 +25,9 @@ var dragon_defeated: bool = false
 var border_gem_pending: bool = false
 var gems_placed: bool = false
 var bearer_defeated: bool = false
+## Survival only: the tamed boars (RF-36), at most four: the form and the feet of each.
+var pet_forms: PackedInt32Array = PackedInt32Array()
+var pet_feet: PackedVector3Array = PackedVector3Array()
 ## Survival only: seconds of play, counted while the game is not paused.
 var play_seconds: int = 0
 ## Seconds since the start of dawn, in both modes.

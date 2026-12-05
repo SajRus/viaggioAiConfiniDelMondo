@@ -340,3 +340,30 @@ func test_no_boar_comes_out_while_the_dragon_is_awake() -> void:
 	assert_bool(_boars().blocked).is_true()
 	_boars().call("_physics_process", BoarSpawner.SPAWN_SECONDS)
 	assert_array(_boars().boars).is_empty()
+
+
+func test_the_apple_soup_tames_a_boar_that_is_saved_and_stays_after_a_death() -> void:
+	_inventory().add(ItemTable.APPLE_SOUP, 1)
+	_head.rotation = Vector3.ZERO
+	var feet: Vector3 = _player.global_position + Vector3(0.0, 0.0, -2.0)
+	var ground: Vector3i = Vector3i(feet.floor())
+	for z: int in range(ground.z - 1, ground.z + 2):
+		_world.manager.set_block(ground.x, ground.y - 1, z, BlockTable.STONE)
+		for y: int in range(ground.y, ground.y + 3):
+			_world.manager.set_block(ground.x, y, z, BlockTable.AIR)
+	var boar: Boar = _boars().spawn_at(feet, BoarBrain.Form.NIGHT)
+	var eye: Vector3 = (_game.get_node("Player/Head/Camera") as Camera3D).global_position
+	var middle: Vector3 = boar.hitbox().get_center()
+	_head.rotation = Vector3(atan2(middle.y - eye.y, eye.z - middle.z), 0.0, 0.0)
+
+	assert_bool(_interaction.place_target()).is_true()
+
+	assert_bool(boar.tamed).is_true()
+	assert_int(_inventory().count_of(ItemTable.BOWL)).is_equal(1)
+	_player.landed.emit(40.0)
+	(_game.get_node("DeathLayer/Death") as DeathScreen).respawn_requested.emit()
+	assert_array(_boars().pets).is_equal([boar] as Array[Boar])
+	(_game.get_node("PauseLayer/Pause") as PauseMenu).save_requested.emit()
+	var saved: WorldSave = SaveSystem.read()
+	assert_array(Array(saved.pet_forms)).is_equal([BoarBrain.Form.NIGHT])
+	assert_vector(saved.pet_feet[0]).is_equal_approx(boar.feet(), Vector3.ONE * 0.001)

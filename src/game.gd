@@ -83,6 +83,7 @@ func _setup_survival() -> void:
 	play_seconds = _session.play_seconds
 	_interaction.inventory = inventory
 	_interaction.hunger = hunger
+	_interaction.boars = _boars
 	_health_view.setup(health.changed, health.points, Health.MAX)
 	_health_view.visible = true
 	_hunger_view.setup(hunger.changed, hunger.points, Hunger.MAX)
@@ -95,6 +96,7 @@ func _setup_survival() -> void:
 	_player.landed.connect(_on_player_landed)
 	_arena.hit_player.connect(_on_boss_hit)
 	_interaction.altar_used.connect(_on_altar_used)
+	_interaction.notice.connect(show_message)
 	altar.gems_placed.connect(_bearer.summon)
 	_bearer.hit_player.connect(_on_boss_hit)
 	_bearer.bearer_defeated.connect(_on_bearer_defeated)
@@ -119,6 +121,9 @@ func _on_world_loaded() -> void:
 		_boars.setup(_world.data, _player, _day_night.cycle, inventory)
 		_restore_journey()
 	_player.teleport(_session.player_position if _session.has_player_position else _world.spawn_point())
+	if is_survival():
+		for pet: int in _session.pet_forms.size():
+			_boars.restore_pet(_session.pet_feet[pet], _session.pet_forms[pet] as BoarBrain.Form)
 	_player.process_mode = Node.PROCESS_MODE_INHERIT
 	_player.human_controlled = true
 	_loading.visible = false
@@ -212,6 +217,9 @@ func _save() -> bool:
 		state.gems_placed = altar.placed
 		state.bearer_defeated = _bearer.defeated
 		state.play_seconds = floori(play_seconds)
+		for pet: Boar in _boars.pets:
+			state.pet_forms.append(pet.brain.form)
+			state.pet_feet.append(pet.feet())
 	return SaveSystem.write(state)
 
 

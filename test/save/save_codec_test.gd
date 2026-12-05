@@ -314,6 +314,65 @@ func test_a_hunger_section_of_the_wrong_length_is_rejected() -> void:
 
 	assert_object(SaveCodec.decode(bytes)).is_null()
 
+func _pets_sample() -> WorldSave:
+	var state: WorldSave = _survival_sample()
+	state.pet_forms = PackedInt32Array([BoarBrain.Form.NIGHT, BoarBrain.Form.DAY])
+	state.pet_feet = PackedVector3Array([Vector3(130.5, 41.0, 120.25), Vector3(-1.5, 12.0, 7.75)])
+	return state
+
+
+func test_tamed_boars_are_saved_after_hunger_and_before_the_world() -> void:
+	var bytes: PackedByteArray = SaveCodec.encode(_pets_sample())
+	var pets: int = _find_section(bytes, SaveCodec.TAG_PETS)
+
+	var decoded: WorldSave = SaveCodec.decode(bytes)
+
+	assert_bool(_find_section(bytes, SaveCodec.TAG_FOOD) < pets and pets < _find_section(bytes, SaveCodec.TAG_WORLD)).is_true()
+	assert_int(bytes.decode_u32(pets + 4)).is_equal(SaveCodec.PETS_COUNT_BYTES + 2 * SaveCodec.PET_BYTES)
+	assert_array(Array(decoded.pet_forms)).is_equal([BoarBrain.Form.NIGHT, BoarBrain.Form.DAY])
+	assert_array(Array(decoded.pet_feet)).is_equal([Vector3(130.5, 41.0, 120.25), Vector3(-1.5, 12.0, 7.75)])
+
+
+func test_creative_save_has_no_tamed_boars_section() -> void:
+	assert_int(_find_section(SaveCodec.encode(_sample()), SaveCodec.TAG_PETS)).is_equal(-1)
+
+
+func test_a_survival_save_without_tamed_boars_has_none() -> void:
+	var decoded: WorldSave = SaveCodec.decode(SaveCodec.encode(_survival_sample()))
+
+	assert_int(decoded.pet_forms.size()).is_equal(0)
+
+
+func test_more_than_four_tamed_boars_are_rejected() -> void:
+	var state: WorldSave = _survival_sample()
+	for pet: int in BoarSpawner.MAX_PETS:
+		state.pet_forms.append(BoarBrain.Form.DAY)
+		state.pet_feet.append(Vector3.ONE * pet)
+	assert_object(SaveCodec.decode(SaveCodec.encode(state))).is_not_null()
+
+	state.pet_forms.append(BoarBrain.Form.DAY)
+	state.pet_feet.append(Vector3.ZERO)
+
+	assert_object(SaveCodec.decode(SaveCodec.encode(state))).is_null()
+
+
+func test_an_unknown_boar_form_is_rejected() -> void:
+	var state: WorldSave = _pets_sample()
+	state.pet_forms[1] = 2
+
+	assert_object(SaveCodec.decode(SaveCodec.encode(state))).is_null()
+
+
+func test_a_tamed_boars_section_of_the_wrong_length_is_rejected() -> void:
+	var bytes: PackedByteArray = SaveCodec.encode(_pets_sample())
+	var pets: int = _find_section(bytes, SaveCodec.TAG_PETS)
+	var length: int = bytes.decode_u32(pets + 4)
+	bytes.encode_u32(pets + 4, length + 1)
+	bytes.insert(pets + SaveCodec.SECTION_HEADER_BYTES + length, 0)
+
+	assert_object(SaveCodec.decode(bytes)).is_null()
+
+
 func test_seed_from_text() -> void:
 	assert_int(WorldSave.seed_from_text(" 123 ")).is_equal(123)
 	assert_int(WorldSave.seed_from_text("ciao")).is_equal("ciao".hash())

@@ -130,3 +130,28 @@ func test_a_fence_stops_it_and_a_torch_does_not() -> void:
 	assert_bool(BoarBrain.wants_jump(world, FEET, Vector3.RIGHT)).is_false()
 	assert_bool(BoarBrain.wants_jump(world, FEET, Vector3.LEFT)).is_false()
 	assert_array(GiantPlanner.solid_cells(world, BoarBrain.body_box(FEET + Vector3.LEFT))).is_empty()
+
+
+func test_a_tamed_boar_follows_beyond_four_blocks_and_stops_within_three() -> void:
+	var player: Vector3 = FEET + Vector3(4.5, 0.0, 0.0)
+
+	var walk: Vector3 = _brain.tamed_velocity(TICK, FEET, player, Vector3.INF)
+	assert_vector(walk).is_equal_approx(Vector3(BoarBrain.CHARGE_SPEED, 0.0, 0.0), Vector3.ONE * 0.0001)
+
+	# Between three and four blocks it keeps walking, then stops.
+	assert_bool(_brain.tamed_velocity(TICK, FEET + Vector3(1.0, 0.0, 0.0), player, Vector3.INF) != Vector3.ZERO).is_true()
+	assert_vector(_brain.tamed_velocity(TICK, FEET + Vector3(1.6, 0.0, 0.0), player, Vector3.INF)).is_equal(Vector3.ZERO)
+	assert_vector(_brain.tamed_velocity(TICK, FEET + Vector3(1.0, 0.0, 0.0), player, Vector3.INF)).is_equal(Vector3.ZERO)
+
+
+func test_a_tamed_boar_charges_its_enemy_and_strikes_it() -> void:
+	var player: Vector3 = FEET + Vector3(10.0, 0.0, 0.0)
+	var enemy: Vector3 = FEET + Vector3(0.0, 0.0, -6.0)
+
+	var walk: Vector3 = _brain.tamed_velocity(TICK, FEET, player, enemy)
+
+	assert_bool(_brain.charging).is_true()
+	assert_vector(walk).is_equal_approx(Vector3(0.0, 0.0, -BoarBrain.CHARGE_SPEED), Vector3.ONE * 0.0001)
+	assert_bool(_brain.strike_boar(FEET, enemy)).is_false()
+	assert_bool(_brain.strike_boar(FEET, FEET + Vector3(0.95, 0.0, 0.0))).is_true()
+	assert_bool(_brain.strike_boar(FEET, FEET + Vector3(0.95, 0.0, 0.0))).is_false()
