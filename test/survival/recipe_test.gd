@@ -8,8 +8,34 @@ func _recipe(output: int) -> Recipe:
 	return null
 
 
-func test_there_are_six_recipes() -> void:
-	assert_int(Recipe.all().size()).is_equal(6)
+func test_there_are_eleven_recipes() -> void:
+	assert_int(Recipe.all().size()).is_equal(11)
+
+
+func test_the_recipes_of_the_5d_follow_the_design_table() -> void:
+	var expected: Array[String] = [
+		"Torcia: 2 assi → 4",
+		"Mattoni di pietra: 2 pietra e 1 sabbia → 5",
+		"Ciotola: 3 tronchi → 1",
+		"Zuppa di mele: 2 mele e 1 ciotola → 1",
+		"Staccionata: 5 assi → 10",
+	]
+	var recipes: Array[Recipe] = Recipe.all()
+
+	for index: int in expected.size():
+		assert_str(recipes[6 + index].describe()).is_equal(expected[index])
+
+
+func test_apples_and_a_bowl_make_a_soup() -> void:
+	var inventory: Inventory = Inventory.new()
+	inventory.add(ItemTable.APPLE, 3)
+	inventory.add(ItemTable.BOWL, 1)
+
+	assert_bool(_recipe(ItemTable.APPLE_SOUP).craft(inventory)).is_true()
+
+	assert_int(inventory.count_of(ItemTable.APPLE_SOUP)).is_equal(1)
+	assert_int(inventory.count_of(ItemTable.APPLE)).is_equal(1)
+	assert_int(inventory.count_of(ItemTable.BOWL)).is_equal(0)
 
 
 func test_three_planks_make_a_wooden_sword() -> void:

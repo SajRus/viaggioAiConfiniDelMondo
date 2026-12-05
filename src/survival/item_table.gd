@@ -19,6 +19,9 @@ const WOODEN_SWORD: int = 265
 const STONE_SWORD: int = 266
 const APPLE: int = 267
 const BOAR_MEAT: int = 268
+## The bowl and the apple soup that tames a boar; they are not placed.
+const BOWL: int = 269
+const APPLE_SOUP: int = 270
 const MAX_STACK: int = 64
 const APPLE_POINTS: int = 4
 const BOAR_MEAT_POINTS: int = 8
@@ -32,6 +35,8 @@ const TILE_WOODEN_SWORD: int = 32
 const TILE_STONE_SWORD: int = 33
 const TILE_APPLE: int = 34
 const TILE_BOAR_MEAT: int = 35
+const TILE_BOWL: int = 37
+const TILE_APPLE_SOUP: int = 38
 
 const HAND_FAST_SECONDS: float = 0.3
 const HAND_SOFT_SECONDS: float = 0.6
@@ -61,7 +66,7 @@ static func is_food(item: int) -> bool:
 
 
 static func is_known_item(item: int) -> bool:
-	return is_block(item) or is_tool_item(item) or is_gem(item) or is_food(item)
+	return is_block(item) or is_tool_item(item) or is_gem(item) or is_food(item) or item == BOWL or item == APPLE_SOUP
 
 
 ## The hunger points a food gives back; 0 for anything else.
@@ -78,12 +83,14 @@ static func stack_limit(item: int) -> int:
 	return 1 if is_tool_item(item) else MAX_STACK
 
 
-## What a broken block gives: grass gives dirt, a gem block its gem; leaves,
-## glass and the altar give nothing, though leaves may give an apple (see
-## [method leaf_drop]).
+## What a broken block gives: grass gives dirt, a gem block its gem, every
+## torch a torch; leaves, glass and the altar give nothing, though leaves may
+## give an apple (see [method leaf_drop]).
 static func drop_of(block: int) -> int:
 	if block >= BlockTable.GEM_RUBY and block <= BlockTable.GEM_AMETHYST:
 		return RUBY + block - BlockTable.GEM_RUBY
+	if block >= BlockTable.TORCH and block <= BlockTable.TORCH_WEST:
+		return BlockTable.TORCH
 	match block:
 		BlockTable.GRASS:
 			return BlockTable.DIRT
@@ -100,12 +107,14 @@ static func leaf_drop(roll: int) -> int:
 
 ## Seconds of holding the button to break [param block] with [param held] selected.
 static func break_seconds(block: int, held: int) -> float:
+	if block >= BlockTable.TORCH and block <= BlockTable.TORCH_WEST:
+		return HAND_FAST_SECONDS
 	match block:
 		BlockTable.LEAVES, BlockTable.GLASS:
 			return HAND_FAST_SECONDS
 		BlockTable.GRASS, BlockTable.DIRT, BlockTable.SAND:
 			return HAND_SOFT_SECONDS
-		BlockTable.LOG, BlockTable.PLANKS:
+		BlockTable.LOG, BlockTable.PLANKS, BlockTable.FENCE:
 			return HAND_WOOD_SECONDS
 		BlockTable.STONE, BlockTable.ARENA_STONE, BlockTable.STONE_BRICKS:
 			if held == STONE_PICKAXE:
@@ -136,7 +145,21 @@ static func icon_tile(item: int) -> int:
 		return TILE_APPLE
 	if item == BOAR_MEAT:
 		return TILE_BOAR_MEAT
+	if item == BOWL:
+		return TILE_BOWL
+	if item == APPLE_SOUP:
+		return TILE_APPLE_SOUP
 	return BlockRegistry.tile_side[item]
+
+
+## The name of more than one [param item]: most names stay as they are.
+static func plural_name(item: int) -> String:
+	match item:
+		BlockTable.LOG:
+			return "Tronchi"
+		APPLE:
+			return "Mele"
+	return display_name(item)
 
 
 static func display_name(item: int) -> String:
@@ -175,6 +198,10 @@ static func display_name(item: int) -> String:
 			return "Blocco di diamante"
 		BlockTable.GEM_AMETHYST:
 			return "Blocco di ametista"
+		BlockTable.TORCH, BlockTable.TORCH_NORTH, BlockTable.TORCH_EAST, BlockTable.TORCH_SOUTH, BlockTable.TORCH_WEST:
+			return "Torcia"
+		BlockTable.FENCE:
+			return "Staccionata"
 		WOODEN_PICKAXE:
 			return "Piccone di legno"
 		STONE_PICKAXE:
@@ -201,4 +228,8 @@ static func display_name(item: int) -> String:
 			return "Mela"
 		BOAR_MEAT:
 			return "Carne di cinghiale"
+		BOWL:
+			return "Ciotola"
+		APPLE_SOUP:
+			return "Zuppa di mele"
 	return ""

@@ -16,8 +16,8 @@ func _init(
 	output_count = result_count
 
 
-## The four recipes of RF-26 and the two swords of RF-29, in the order the
-## inventory screen lists them.
+## The four recipes of RF-26, the two swords of RF-29 and the five recipes of
+## RF-33, in the order the inventory screen lists them.
 static func all() -> Array[Recipe]:
 	var recipes: Array[Recipe] = [
 		Recipe.new([BlockTable.LOG], [1], BlockTable.PLANKS, 4),
@@ -26,6 +26,11 @@ static func all() -> Array[Recipe]:
 		Recipe.new([BlockTable.PLANKS, BlockTable.STONE], [2, 3], ItemTable.STONE_PICKAXE, 1),
 		Recipe.new([BlockTable.PLANKS], [3], ItemTable.WOODEN_SWORD, 1),
 		Recipe.new([BlockTable.PLANKS, BlockTable.STONE], [1, 2], ItemTable.STONE_SWORD, 1),
+		Recipe.new([BlockTable.PLANKS], [2], BlockTable.TORCH, 4),
+		Recipe.new([BlockTable.STONE, BlockTable.SAND], [2, 1], BlockTable.STONE_BRICKS, 5),
+		Recipe.new([BlockTable.LOG], [3], ItemTable.BOWL, 1),
+		Recipe.new([ItemTable.APPLE, ItemTable.BOWL], [2, 1], ItemTable.APPLE_SOUP, 1),
+		Recipe.new([BlockTable.PLANKS], [5], BlockTable.FENCE, 10),
 	]
 	return recipes
 
@@ -51,5 +56,8 @@ func craft(inventory: Inventory) -> bool:
 func describe() -> String:
 	var parts: PackedStringArray = []
 	for index: int in input_items.size():
-		parts.append("%d %s" % [input_counts[index], ItemTable.display_name(input_items[index]).to_lower()])
+		var item_name: String = ItemTable.display_name(input_items[index])
+		if input_counts[index] > 1:
+			item_name = ItemTable.plural_name(input_items[index])
+		parts.append("%d %s" % [input_counts[index], item_name.to_lower()])
 	return "%s: %s → %d" % [ItemTable.display_name(output_item), " e ".join(parts), output_count]

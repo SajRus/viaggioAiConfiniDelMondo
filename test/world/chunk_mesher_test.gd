@@ -222,6 +222,9 @@ func test_meshing_job_matches_a_single_threaded_build() -> void:
 	var job: MeshingJob = MeshingJob.new(chunk, _mesher.top_layer(chunk) + 1)
 	for slice: ScanSlice in job.slices:
 		slice.run(_mesher)
+	job.join()
+	for part: int in MeshingJob.SHAPED_PARTS:
+		job.build_shaped_part(part, _mesher)
 
 	job.finish(_mesher)
 

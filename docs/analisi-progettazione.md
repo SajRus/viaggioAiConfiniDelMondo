@@ -507,7 +507,7 @@ Non serve un PoC: nessuno dei rischi tecnici è nuovo, e il ciclo giorno/notte c
 
 ## Progettazione della sottofase 5d: costruire e addomesticare
 
-La 5d dà al giocatore di che costruire una casa, illuminarla di notte e recintare un cinghiale amico; alla fine del viaggio le gemme tornano a lui. Parte dopo il gate 5c. È in analisi: attende il gate di analisi.
+La 5d dà al giocatore di che costruire una casa, illuminarla di notte e recintare un cinghiale amico; alla fine del viaggio le gemme tornano a lui. Parte dopo il gate 5c. **Gate di analisi della 5d approvato da Sajmir il 5 dicembre 2026.**
 
 ### Ricette (RF-33)
 
@@ -548,7 +548,7 @@ Le quattro torce a parete sono blocchi distinti perché un blocco è un solo byt
 ### Staccionate (RF-35)
 
 - Un paletto centrale largo 4/16 di blocco, alto un blocco, con due assi orizzontali verso ogni vicino che sia una staccionata o un blocco pieno. La forma si calcola dai vicini al momento del meshing, non si salva.
-- Come collisione occupa l'intera cella ed è alta 1,5 blocchi: il giocatore, che salta 1,47 blocchi, e i cinghiali non la scavalcano. Un recinto chiuso tiene dentro un cinghiale.
+- Come collisione occupa l'intera cella ed è alta 1,5 blocchi. I cinghiali non la scavalcano, perché non provano a saltarla: un recinto chiuso tiene dentro un cinghiale. Il giocatore sì: con la fisica a 60 tick il suo salto arriva a circa 1,54 blocchi, non agli 1,47 del calcolo, e Sajmir ha scelto di lasciarglielo fare.
 - Si rompe in 1,5 s a mano, come le assi, e ridà una staccionata. Il portatore di mondi la rompe come ogni blocco.
 - La texture è quella delle assi.
 
@@ -605,6 +605,14 @@ Servono la torcia (casella 36), la ciotola (37), la zuppa di mele (38) e il bloc
 
 Se il PoC fallisce cambia il design: per esempio torce senza luce vera, o staccionate a cubo.
 
+**Gate del PoC 7 approvato da Sajmir il 4 dicembre 2026.** Il PoC non cambia il design; lo sviluppo riprende la sua soluzione:
+
+- un blocco con forma è una sola voce del meshing, con la variante della sua forma: 5 torce e 64 staccionate, secondo i lati con un'asse e le facce di collisione coperte;
+- la collisione prende le facce dei cubi e una scatola alta 1,5 per staccionata, senza le facce coperte da un'altra staccionata o da un blocco pieno; le torce non ne hanno;
+- le forme si costruiscono in 4 parti in parallelo, divise per numero; gli indici dei triangoli si copiano da una lista fatta una volta.
+
+Misure in finestra a 1080p: un chunk coperto di staccionate si ricostruisce in 8,2 ms di mediana, 4 strati di file di staccionate e torce in 12,9 ms; il mondo con le forme sparse è pronto in 2,20 s; con 16 luci il frame ha una mediana di 10,5 ms. Supera RNF-04 solo un blocco di 1.024 staccionate unite, 16 × 16 × 4: 18,7 ms di mediana, caso estremo accettato da Sajmir.
+
 ### Test e gate 5d
 
 - Unit test: ricette nuove, piazzamento e caduta delle torce, scelta delle 16 torce accese, forma delle staccionate secondo i vicini, collisione alta 1,5, cinghiale addomesticato che segue e difende, gemme da consegnare, gemme piazzate e rotte, sezioni `PETS` e `GIFT` e file d'esempio, salvataggi vecchi con il gigante sconfitto.
@@ -622,6 +630,7 @@ Se il PoC fallisce cambia il design: per esempio torce senza luce vera, o stacci
 - [x] La zuppa non si mangia e la ciotola torna indietro
 - [x] Al massimo 4 cinghiali addomesticati
 - [x] Torce e staccionate anche in creativa: la hotbar creativa passa a 10 blocchi
+- [x] Il giocatore può scavalcare le staccionate con un salto; i cinghiali no
 
 ## Comodità dopo la fase 2
 

@@ -120,3 +120,13 @@ func test_a_wall_of_two_blocks_or_a_low_ceiling_stops_it() -> void:
 
 	assert_bool(BoarBrain.wants_jump(world, FEET, Vector3.RIGHT)).is_false()
 	assert_bool(BoarBrain.wants_jump(world, FEET, Vector3.LEFT)).is_false()
+
+
+func test_a_fence_stops_it_and_a_torch_does_not() -> void:
+	var world: WorldData = _ground()
+	world.set_block_world(9, GROUND, 8, BlockTable.FENCE)
+	world.set_block_world(7, GROUND, 8, BlockTable.TORCH)
+
+	assert_bool(BoarBrain.wants_jump(world, FEET, Vector3.RIGHT)).is_false()
+	assert_bool(BoarBrain.wants_jump(world, FEET, Vector3.LEFT)).is_false()
+	assert_array(GiantPlanner.solid_cells(world, BoarBrain.body_box(FEET + Vector3.LEFT))).is_empty()

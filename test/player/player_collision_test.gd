@@ -38,10 +38,10 @@ func _run_ticks(ticks: int) -> void:
 			_entered_block = true
 
 
-func _add_wall(x: int, height: int) -> void:
+func _add_wall(x: int, height: int, id: int = BlockTable.STONE) -> void:
 	for z: int in ChunkData.SIZE_Z:
 		for y: int in range(FLOOR_TOP, FLOOR_TOP + height):
-			_world.set_block_world(x, y, z, BlockTable.STONE)
+			_world.set_block_world(x, y, z, id)
 
 
 func test_player_lands_on_the_floor() -> void:
@@ -100,6 +100,51 @@ func test_jump_does_not_clear_two_blocks() -> void:
 
 	assert_float(_player.global_position.x).is_less(9.75)
 	assert_bool(_entered_block).is_false()
+
+
+## The jump rises about 1.54 blocks at 60 ticks, over the 1.5 of a fence: Sajmir
+## chose to let the player jump fences. Boars never try.
+func test_jump_clears_a_fence() -> void:
+	_add_wall(10, 1, BlockTable.FENCE)
+	await _build_and_spawn(Vector3(8.5, FLOOR_TOP + 0.1, 8.5))
+	_player.wish_move = Vector2.RIGHT
+	_player.wish_jump = true
+
+	await _run_ticks(90)
+
+	assert_float(_player.global_position.x).is_greater(11.0)
+	assert_bool(_entered_block).is_false()
+
+
+func test_walking_does_not_cross_a_fence() -> void:
+	_add_wall(10, 1, BlockTable.FENCE)
+	await _build_and_spawn(Vector3(8.5, FLOOR_TOP + 0.1, 8.5))
+	_player.wish_move = Vector2.RIGHT
+
+	await _run_ticks(90)
+
+	assert_float(_player.global_position.x).is_less(9.75)
+	assert_bool(_entered_block).is_false()
+
+
+func test_the_player_walks_through_torches() -> void:
+	_add_wall(10, 2, BlockTable.TORCH)
+	await _build_and_spawn(Vector3(8.5, FLOOR_TOP + 0.1, 8.5))
+	_player.wish_move = Vector2.RIGHT
+
+	await _run_ticks(60)
+
+	assert_float(_player.global_position.x).is_greater(11.0)
+
+
+func test_the_player_stands_on_a_fence_half_a_block_up() -> void:
+	_add_wall(10, 1, BlockTable.FENCE)
+	await _build_and_spawn(Vector3(10.5, FLOOR_TOP + 2.0, 8.5))
+
+	await _run_ticks(60)
+
+	assert_float(_player.global_position.y).is_equal_approx(FLOOR_TOP + 1.5, 0.02)
+	assert_bool(_player.is_on_floor()).is_true()
 
 
 func test_player_fits_under_a_two_block_ceiling() -> void:

@@ -20,7 +20,7 @@ var _inventory: Inventory = null
 func setup(hotbar: Hotbar, inventory: Inventory = null) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_inventory = inventory
-	for slot: int in Hotbar.BLOCKS.size():
+	for slot: int in hotbar.slots:
 		_add_slot()
 	if _inventory == null:
 		for slot: int in Hotbar.BLOCKS.size():

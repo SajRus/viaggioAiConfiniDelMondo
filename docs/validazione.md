@@ -198,6 +198,16 @@ Sul Mac, con il gioco avviato dal progetto e un mondo in sopravvivenza, per alme
 - [x] La fame cala con il tempo, le foglie danno qualche mela e mangiare con il clic destro la fa risalire (RF-27)
 - [x] I cinghiali compaiono di giorno e di notte, nelle due forme, caricano e colpiscono; sconfitti, lasciano la carne, che si mangia (RF-28)
 
+## PoC della sottofase 5d
+
+**Gate del PoC 7 approvato da Sajmir il 4 dicembre 2026.** Misure su Apple M1, build di debug dell'editor, finestra 1920 × 1080; tabelle e comandi nel README di `poc/poc7_shapes`.
+
+| PoC | Criterio | Esito |
+| --- | --- | --- |
+| PoC 7: blocchi con forma e luci | Un chunk pieno di torce e staccionate si ricostruisce entro RNF-04 | Uno strato di staccionate unite: mediana 8,2 ms. 4 strati di file di staccionate e torce: 12,9 ms. 1.024 staccionate unite, 16 × 16 × 4: 18,7 ms, caso estremo accettato |
+| | Il mondo con 200 torce e 200 staccionate si genera entro RNF-03 | 2,20 s, contro 2,16 s senza forme |
+| | Con 16 luci a 1080p il frame resta sotto i 16,7 ms | Senza vsync mediana 10,5 ms e 95° percentile 12,1 ms; senza luci 6,4 ms. Con vsync, 60 FPS |
+
 ## Export macOS
 
 Il preset è in `export_presets.cfg`: binario universale, firma ad-hoc, senza notarizzazione. Esclude `tools/`, `test/`, `poc/`, `docs/` e `addons/`. Servono i template di export della 4.7 (Editor → Manage Export Templates → Download and Install). Per esportare l'architettura arm64 la 4.7 richiede l'importazione delle texture ETC2/ASTC, attiva in `project.godot`.

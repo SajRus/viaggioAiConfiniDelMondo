@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://src/ui/victory_screen.tscn" id="12_victory"]
 [ext_resource type="Script" path="res://src/world/day_night.gd" id="13_day_night"]
 [ext_resource type="Script" path="res://src/survival/boar_spawner.gd" id="14_boars"]
+[ext_resource type="Script" path="res://src/world/torch_lights.gd" id="15_torches"]
 
 [sub_resource type="StandardMaterial3D" id="Material_atlas"]
 transparency = 2
@@ -62,6 +63,9 @@ script = ExtResource("11_bearer")
 
 [node name="BoarSpawner" type="Node3D" parent="."]
 script = ExtResource("14_boars")
+
+[node name="TorchLights" type="Node3D" parent="."]
+script = ExtResource("15_torches")
 
 [node name="Hud" type="CanvasLayer" parent="."]
 

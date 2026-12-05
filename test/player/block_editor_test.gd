@@ -22,12 +22,12 @@ func _hit_top() -> VoxelHit:
 
 
 func test_break_writes_air_in_the_hit_block() -> void:
-	assert_bool(BlockEditor.break_block(_manager, _hit_top())).is_true()
+	assert_int(BlockEditor.break_block(_manager, _hit_top())).is_equal(0)
 	assert_int(_world.get_block_world(8, 10, 8)).is_equal(BlockTable.AIR)
 
 
 func test_break_without_a_target_does_nothing() -> void:
-	assert_bool(BlockEditor.break_block(_manager, null)).is_false()
+	assert_int(BlockEditor.break_block(_manager, null)).is_equal(-1)
 
 
 func test_place_writes_next_to_the_hit_face() -> void:
@@ -77,3 +77,61 @@ func test_place_right_next_to_the_player_is_allowed() -> void:
 
 func test_block_overlapped_by_a_player_edge_is_refused() -> void:
 	assert_bool(BlockEditor.place_block(_manager, _hit_top(), BlockTable.PLANKS, Vector3(9.29, 11.0, 8.5))).is_false()
+
+
+func test_a_torch_stands_on_a_top_face_and_leans_on_a_side_face() -> void:
+	var sides: Array[Vector3i] = [Vector3i(0, 0, 1), Vector3i(-1, 0, 0), Vector3i(0, 0, -1), Vector3i(1, 0, 0)]
+	var leaning: Array[int] = [
+		BlockTable.TORCH_NORTH, BlockTable.TORCH_EAST, BlockTable.TORCH_SOUTH, BlockTable.TORCH_WEST,
+	]
+
+	assert_bool(BlockEditor.place_block(_manager, _hit_top(), BlockTable.TORCH, FEET_FAR_AWAY)).is_true()
+	assert_int(_world.get_block_world(8, 11, 8)).is_equal(BlockTable.TORCH)
+	for side: int in sides.size():
+		var hit: VoxelHit = VoxelHit.new(Vector3i(8, 10, 8), sides[side], 2.0)
+		assert_bool(BlockEditor.place_block(_manager, hit, BlockTable.TORCH, FEET_FAR_AWAY)).is_true()
+		var cell: Vector3i = Vector3i(8, 10, 8) + sides[side]
+		# The wall is on the side of the stone: south of a torch north of it, and so on.
+		assert_int(_world.get_block_world(cell.x, cell.y, cell.z)).is_equal(leaning[side])
+
+
+func test_a_torch_does_not_hang_under_a_block_nor_lean_on_a_torch() -> void:
+	var below: VoxelHit = VoxelHit.new(Vector3i(8, 10, 8), Vector3i.DOWN, 2.0)
+	_world.set_block_world(5, 10, 5, BlockTable.TORCH)
+	var beside_torch: VoxelHit = VoxelHit.new(Vector3i(5, 10, 5), Vector3i(1, 0, 0), 2.0)
+	var on_torch: VoxelHit = VoxelHit.new(Vector3i(5, 10, 5), Vector3i.UP, 2.0)
+
+	assert_bool(BlockEditor.place_block(_manager, below, BlockTable.TORCH, FEET_FAR_AWAY)).is_false()
+	assert_bool(BlockEditor.place_block(_manager, beside_torch, BlockTable.TORCH, FEET_FAR_AWAY)).is_false()
+	assert_bool(BlockEditor.place_block(_manager, on_torch, BlockTable.TORCH, FEET_FAR_AWAY)).is_false()
+	assert_int(_world.get_block_world(8, 9, 8)).is_equal(BlockTable.AIR)
+
+
+func test_a_torch_goes_where_the_player_stands_but_a_fence_does_not() -> void:
+	var feet_on_top: Vector3 = Vector3(8.5, 11.0, 8.5)
+
+	assert_bool(BlockEditor.place_block(_manager, _hit_top(), BlockTable.FENCE, feet_on_top)).is_false()
+	assert_bool(BlockEditor.place_block(_manager, _hit_top(), BlockTable.TORCH, feet_on_top)).is_true()
+
+
+func test_a_fence_is_refused_under_a_player_half_a_block_above_it() -> void:
+	var feet_above: Vector3 = Vector3(8.5, 12.4, 8.5)
+
+	assert_bool(BlockEditor.place_block(_manager, _hit_top(), BlockTable.FENCE, feet_above)).is_false()
+	assert_bool(BlockEditor.place_block(_manager, _hit_top(), BlockTable.PLANKS, feet_above)).is_true()
+
+
+func test_breaking_a_block_takes_the_torches_it_held() -> void:
+	_world.set_block_world(8, 11, 8, BlockTable.TORCH)
+	_world.set_block_world(8, 10, 7, BlockTable.TORCH_SOUTH)
+	_world.set_block_world(9, 10, 8, BlockTable.TORCH_WEST)
+	# Not held by the stone: it leans on another stone, to its west.
+	_world.set_block_world(7, 10, 8, BlockTable.TORCH_WEST)
+	_world.set_block_world(6, 10, 8, BlockTable.STONE)
+
+	assert_int(BlockEditor.break_block(_manager, _hit_top())).is_equal(3)
+
+	assert_int(_world.get_block_world(8, 11, 8)).is_equal(BlockTable.AIR)
+	assert_int(_world.get_block_world(8, 10, 7)).is_equal(BlockTable.AIR)
+	assert_int(_world.get_block_world(9, 10, 8)).is_equal(BlockTable.AIR)
+	assert_int(_world.get_block_world(7, 10, 8)).is_equal(BlockTable.TORCH_WEST)
