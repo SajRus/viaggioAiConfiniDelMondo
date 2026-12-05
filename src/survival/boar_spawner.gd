@@ -3,7 +3,9 @@ extends Node3D
 
 ## Brings wild boars (RF-28) onto the grass around the player, in the form of
 ## the hour, and takes away those left far behind. A defeated boar leaves its
-## meat in the inventory.
+## meat in the inventory. Also keeps the tamed boars (RF-36): they never go
+## away, come back beside the player when left far behind, and each wild boar
+## near the player is charged by the nearest of them.
 
 signal hit_player(damage: int, push: Vector3)
 
@@ -15,9 +17,20 @@ const DESPAWN_DISTANCE: float = 64.0
 ## Columns tried for each boar before waiting for the next turn.
 const SPAWN_TRIES: int = 16
 const NO_CELL: Vector3i = Vector3i(-1, -1, -1)
+const MAX_PETS: int = 4
+## A tamed boar further than this from the player comes back beside them.
+const PET_RETURN_DISTANCE: float = 32.0
+## Wild boars this close to the player are charged by a tamed boar.
+const DEFEND_DISTANCE: float = 10.0
+## Where a returning tamed boar may stand, around the player's feet.
+const RETURN_OFFSETS: PackedVector3Array = [
+	Vector3(1.5, 0.0, 0.0), Vector3(-1.5, 0.0, 0.0), Vector3(0.0, 0.0, 1.5), Vector3(0.0, 0.0, -1.5),
+]
 
-## The boars out on the field.
+## The wild boars out on the field.
 var boars: Array[Boar] = []
+## The tamed boars, never more than [constant MAX_PETS].
+var pets: Array[Boar] = []
 ## True during a boss fight: no boar comes out.
 var blocked: bool = false
 ## Rolls the spawn places; tests seed it.
@@ -64,6 +77,10 @@ func _physics_process(delta: float) -> void:
 	for boar: Boar in boars.duplicate():
 		if flat_distance(boar.feet(), _prey.global_position) > DESPAWN_DISTANCE:
 			_take_away(boar)
+	for pet: Boar in pets:
+		if flat_distance(pet.feet(), _prey.global_position) > PET_RETURN_DISTANCE:
+			pet.teleport(return_place(_data, _prey.global_position))
+	assign_defenders()
 	_spawn_left -= delta
 	if _spawn_left > 0.0:
 		return
@@ -95,7 +112,62 @@ func spawn_at(feet: Vector3, form: BoarBrain.Form) -> Boar:
 	return boar
 
 
-## Takes every boar off the field: after the player's death.
+## Tames [param boar], a wild boar of this spawner. False when there are
+## already [constant MAX_PETS] tamed boars, or it is not a wild boar.
+func tame(boar: Boar) -> bool:
+	if pets.size() >= MAX_PETS or not boars.has(boar):
+		return false
+	boars.erase(boar)
+	boar.tame()
+	pets.append(boar)
+	return true
+
+
+## Brings back a tamed boar of [param form] at [param feet], from a save.
+func restore_pet(feet: Vector3, form: BoarBrain.Form) -> Boar:
+	if _data == null or pets.size() >= MAX_PETS:
+		return null
+	var boar: Boar = Boar.new()
+	boar.setup(_data, feet, _prey, form)
+	boar.tame()
+	add_child(boar)
+	pets.append(boar)
+	return boar
+
+
+## Gives each wild boar within [constant DEFEND_DISTANCE] of the player the
+## nearest tamed boar; a tamed boar asked by two goes for the nearer one.
+func assign_defenders() -> void:
+	var player: Vector3 = _prey.global_position
+	var best: Dictionary[Boar, float] = {}
+	for pet: Boar in pets:
+		pet.enemy = null
+	for wild: Boar in boars:
+		if not wild.is_hittable() or flat_distance(wild.feet(), player) > DEFEND_DISTANCE:
+			continue
+		var nearest: Boar = null
+		for pet: Boar in pets:
+			if nearest == null or pet.feet().distance_to(wild.feet()) < nearest.feet().distance_to(wild.feet()):
+				nearest = pet
+		if nearest == null:
+			return
+		var distance: float = nearest.feet().distance_to(wild.feet())
+		if not best.has(nearest) or distance < best[nearest]:
+			best[nearest] = distance
+			nearest.enemy = wild
+
+
+## A place beside [param player] where a boar fits, or the player's own feet.
+static func return_place(data: WorldData, player: Vector3) -> Vector3:
+	for offset: Vector3 in RETURN_OFFSETS:
+		var feet: Vector3 = player + offset
+		if GiantPlanner.solid_cells(data, BoarBrain.body_box(feet)).is_empty():
+			return feet
+	return player
+
+
+## Takes every wild boar off the field: after the player's death. The tamed
+## boars stay.
 func calm() -> void:
 	for boar: Boar in boars.duplicate():
 		_take_away(boar)

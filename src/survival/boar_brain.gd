@@ -2,7 +2,9 @@ class_name BoarBrain
 extends RefCounted
 
 ## The wild boar (RF-28) without nodes: it wanders until the player comes
-## within [constant CHASE_DISTANCE], then charges and strikes on contact.
+## within [constant CHASE_DISTANCE], then charges and strikes on contact. A
+## tamed boar (RF-36) follows the player instead, and charges the wild boar it
+## defends the player from.
 
 enum Form { DAY, NIGHT }
 
@@ -29,10 +31,15 @@ const JUMP_RISE: float = 1.5
 const EPSILON: float = 0.001
 ## The player's feet closer than this count as reached: no turning on the spot.
 const ARRIVED: float = 0.05
+## A tamed boar sets off after the player beyond this distance and stops within the next.
+const FOLLOW_START: float = 4.0
+const FOLLOW_STOP: float = 3.0
 
 var form: Form
 var health: int
 var charging: bool = false
+## Tamed: walking after the player.
+var following: bool = false
 ## Rolls the wandering directions; tests seed it.
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
@@ -94,9 +101,43 @@ func velocity(delta: float, feet: Vector3, goal: Vector3) -> Vector3:
 	return _wander_direction * WANDER_SPEED
 
 
+## The horizontal velocity for one frame of a tamed boar at [param feet]: at
+## the charge speed towards [param enemy], the feet of the wild boar it
+## defends from, or else after the player's feet at [param player] when they
+## are beyond [constant FOLLOW_START], until within [constant FOLLOW_STOP].
+## [param enemy] is [code]Vector3.INF[/code] without a wild boar to charge.
+func tamed_velocity(delta: float, feet: Vector3, player: Vector3, enemy: Vector3) -> Vector3:
+	_cooldown_left = maxf(0.0, _cooldown_left - delta)
+	if enemy.is_finite():
+		following = false
+		charging = true
+		var to_enemy: Vector3 = Vector3(enemy.x - feet.x, 0.0, enemy.z - feet.z)
+		if to_enemy.length() < ARRIVED:
+			return Vector3.ZERO
+		return to_enemy.normalized() * CHARGE_SPEED
+	charging = false
+	var flat: Vector3 = Vector3(player.x - feet.x, 0.0, player.z - feet.z)
+	if flat.length() > FOLLOW_START:
+		following = true
+	elif flat.length() <= FOLLOW_STOP:
+		following = false
+	return flat.normalized() * CHARGE_SPEED if following else Vector3.ZERO
+
+
 ## True once per [constant ATTACK_COOLDOWN] while the boar touches the player.
 func strike(feet: Vector3, goal: Vector3) -> bool:
 	if health == 0 or _cooldown_left > 0.0 or not touches(feet, goal):
+		return false
+	_cooldown_left = ATTACK_COOLDOWN
+	return true
+
+
+## True once per [constant ATTACK_COOLDOWN] while a tamed boar at [param feet]
+## touches the wild boar at [param enemy].
+func strike_boar(feet: Vector3, enemy: Vector3) -> bool:
+	if health == 0 or _cooldown_left > 0.0:
+		return false
+	if not body_box(feet).grow(TOUCH_MARGIN).intersects(body_box(enemy)):
 		return false
 	_cooldown_left = ATTACK_COOLDOWN
 	return true

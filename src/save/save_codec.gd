@@ -11,6 +11,7 @@ const TAG_PLAYER: String = "PLYR"
 const TAG_SURVIVAL: String = "SURV"
 const TAG_TRIP: String = "TRIP"
 const TAG_FOOD: String = "FOOD"
+const TAG_PETS: String = "PETS"
 const TAG_TIME: String = "TIME"
 const TAG_WORLD: String = "WRLD"
 const PLAYER_BYTES: int = 12
@@ -25,6 +26,9 @@ const TRIP_GEMS_PLACED: int = 4
 const TRIP_BEARER_DEFEATED: int = 8
 const TRIP_KNOWN_FLAGS: int = 15
 const FOOD_BYTES: int = 1
+## The count, then per tamed boar its form and the three floats of its feet.
+const PETS_COUNT_BYTES: int = 1
+const PET_BYTES: int = 13
 const TIME_BYTES: int = 2
 const COMPRESSION: FileAccess.CompressionMode = FileAccess.COMPRESSION_ZSTD
 const MAX_CHUNKS_PER_SIDE: int = 64
@@ -51,6 +55,7 @@ static func encode(state: WorldSave) -> PackedByteArray:
 		_put_section(output, TAG_TRIP, _trip_content(state))
 		var food: PackedByteArray = PackedByteArray([state.hunger])
 		_put_section(output, TAG_FOOD, food)
+		_put_section(output, TAG_PETS, _pets_content(state))
 	var time: PackedByteArray = PackedByteArray()
 	time.resize(TIME_BYTES)
 	time.encode_u16(0, state.day_seconds)
@@ -101,6 +106,17 @@ static func _survival_content(state: WorldSave) -> PackedByteArray:
 	return content.data_array
 
 
+static func _pets_content(state: WorldSave) -> PackedByteArray:
+	var content: StreamPeerBuffer = StreamPeerBuffer.new()
+	content.put_u8(state.pet_forms.size())
+	for pet: int in state.pet_forms.size():
+		content.put_u8(state.pet_forms[pet])
+		content.put_float(state.pet_feet[pet].x)
+		content.put_float(state.pet_feet[pet].y)
+		content.put_float(state.pet_feet[pet].z)
+	return content.data_array
+
+
 static func _trip_content(state: WorldSave) -> PackedByteArray:
 	var flags: int = 0
 	if state.dragon_defeated:
@@ -142,6 +158,9 @@ static func _decode_v2(input: StreamPeerBuffer) -> WorldSave:
 			if content.size() != FOOD_BYTES or content.decode_u8(0) > Hunger.MAX:
 				return null
 			state.hunger = content.decode_u8(0)
+		elif tag == tag_value(TAG_PETS):
+			if not _read_pets(content, state):
+				return null
 		elif tag == tag_value(TAG_TIME):
 			if content.size() != TIME_BYTES or content.decode_u16(0) >= DayCycle.LENGTH:
 				return null
@@ -183,6 +202,25 @@ static func _read_survival(content: PackedByteArray, state: WorldSave) -> bool:
 
 ## Rejects a journey that could not have happened, such as gems placed
 ## before the Border Gem was won.
+## Refuses more than four boars, an unknown form or a length that does not match.
+static func _read_pets(content: PackedByteArray, state: WorldSave) -> bool:
+	if content.size() < PETS_COUNT_BYTES:
+		return false
+	var count: int = content.decode_u8(0)
+	if count > BoarSpawner.MAX_PETS or content.size() != PETS_COUNT_BYTES + count * PET_BYTES:
+		return false
+	for pet: int in count:
+		var offset: int = PETS_COUNT_BYTES + pet * PET_BYTES
+		var form: int = content.decode_u8(offset)
+		if form != BoarBrain.Form.DAY and form != BoarBrain.Form.NIGHT:
+			return false
+		state.pet_forms.append(form)
+		state.pet_feet.append(Vector3(
+			content.decode_float(offset + 1), content.decode_float(offset + 5), content.decode_float(offset + 9)
+		))
+	return true
+
+
 static func _read_trip(content: PackedByteArray, state: WorldSave) -> bool:
 	if content.size() != TRIP_BYTES:
 		return false

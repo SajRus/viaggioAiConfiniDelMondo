@@ -140,3 +140,58 @@ func test_without_setup_nothing_comes_out() -> void:
 
 	assert_object(idle.spawn()).is_null()
 	assert_int(idle.get_child_count()).is_equal(0)
+
+
+func test_up_to_four_boars_are_tamed_and_stop_counting_as_wild() -> void:
+	var wild: Array[Boar] = []
+	for _boar: int in 5:
+		wild.append(_spawner.spawn())
+
+	for boar: int in 4:
+		assert_bool(_spawner.tame(wild[boar])).is_true()
+
+	assert_bool(_spawner.tame(wild[4])).is_false()
+	assert_bool(_spawner.tame(wild[0])).is_false()
+	assert_int(_spawner.pets.size()).is_equal(BoarSpawner.MAX_PETS)
+	assert_array(_spawner.boars).is_equal([wild[4]] as Array[Boar])
+	assert_bool(wild[0].tamed).is_true()
+
+
+func test_tamed_boars_stay_after_a_death_and_come_back_from_afar() -> void:
+	var pet: Boar = _spawner.restore_pet(CENTER + Vector3(0.0, 0.0, 70.0), BoarBrain.Form.NIGHT)
+	_spawner.spawn()
+
+	_spawner.calm()
+	_wait(0.0)
+
+	assert_array(_spawner.boars).is_empty()
+	assert_array(_spawner.pets).is_equal([pet] as Array[Boar])
+	assert_float(BoarSpawner.flat_distance(pet.feet(), _prey.global_position)).is_less(2.0)
+	assert_int(pet.brain.form).is_equal(BoarBrain.Form.NIGHT)
+	assert_bool(pet.tamed).is_true()
+
+
+func test_each_wild_boar_near_the_player_gets_the_nearest_tamed_boar() -> void:
+	var player: Vector3 = _prey.global_position
+	var west: Boar = _spawner.restore_pet(player + Vector3(-3.0, 0.0, 0.0), BoarBrain.Form.DAY)
+	var east: Boar = _spawner.restore_pet(player + Vector3(3.0, 0.0, 0.0), BoarBrain.Form.DAY)
+	var near_east: Boar = _spawner.spawn_at(player + Vector3(8.0, 0.0, 0.0), BoarBrain.Form.DAY)
+	var far_east: Boar = _spawner.spawn_at(player + Vector3(9.5, 0.0, 1.0), BoarBrain.Form.DAY)
+	var far_away: Boar = _spawner.spawn_at(player + Vector3(-14.0, 0.0, 0.0), BoarBrain.Form.DAY)
+
+	_spawner.assign_defenders()
+
+	assert_object(east.enemy).is_same(near_east)
+	assert_object(west.enemy).is_null()
+	assert_bool(far_east != null and far_away != null).is_true()
+
+
+func test_a_wild_boar_defeated_by_a_tamed_one_leaves_its_meat() -> void:
+	var pet: Boar = _spawner.restore_pet(_prey.global_position, BoarBrain.Form.NIGHT)
+	var wild: Boar = _spawner.spawn_at(_prey.global_position + Vector3(0.95, 0.0, 0.0), BoarBrain.Form.DAY)
+	pet.enemy = wild
+
+	for _blow: int in 5:
+		wild.take_hit(BoarBrain.damage_of(pet.brain.form))
+
+	assert_int(_inventory.count_of(ItemTable.BOAR_MEAT)).is_equal(1)

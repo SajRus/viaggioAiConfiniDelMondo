@@ -215,3 +215,47 @@ func test_breaking_the_wall_of_a_torch_gives_the_torch_back() -> void:
 	assert_int(_world.get_block_world(block.x + 1, block.y, block.z)).is_equal(BlockTable.AIR)
 	assert_int(_interaction.inventory.count_of(BlockTable.STONE)).is_equal(1)
 	assert_int(_interaction.inventory.count_of(BlockTable.TORCH)).is_equal(1)
+
+
+## A spawner with one wild boar standing along the view, at [code]_look(-0.6)[/code].
+func _wild_boar_in_view() -> BoarSpawner:
+	var spawner: BoarSpawner = auto_free(BoarSpawner.new())
+	add_child(spawner)
+	spawner.setup(_world, _player, DayCycle.new(), _interaction.inventory)
+	spawner.spawn_at(Vector3(8.5, FLOOR_TOP, 6.85), BoarBrain.Form.DAY)
+	_interaction.boars = spawner
+	return spawner
+
+
+func test_the_apple_soup_tames_the_aimed_boar_and_gives_the_bowl_back() -> void:
+	_interaction.inventory = Inventory.new()
+	_interaction.inventory.add(ItemTable.APPLE_SOUP, 2)
+	var spawner: BoarSpawner = _wild_boar_in_view()
+	var boar: Boar = spawner.boars[0]
+	await _look(-0.6)
+
+	assert_bool(_interaction.place_target()).is_true()
+
+	assert_bool(boar.tamed).is_true()
+	assert_array(spawner.pets).is_equal([boar] as Array[Boar])
+	assert_int(_interaction.inventory.count_of(ItemTable.APPLE_SOUP)).is_equal(1)
+	assert_int(_interaction.inventory.count_of(ItemTable.BOWL)).is_equal(1)
+	# A tamed boar is no target: the next soup finds nothing.
+	assert_bool(_interaction.place_target()).is_false()
+
+
+func test_a_fifth_boar_is_not_tamed_and_the_player_is_told() -> void:
+	_interaction.inventory = Inventory.new()
+	_interaction.inventory.add(ItemTable.APPLE_SOUP, 1)
+	var spawner: BoarSpawner = _wild_boar_in_view()
+	for pet: int in BoarSpawner.MAX_PETS:
+		spawner.restore_pet(Vector3(2.5 + pet, FLOOR_TOP, 14.5), BoarBrain.Form.DAY)
+	var notices: Array[String] = []
+	_interaction.notice.connect(func(text: String) -> void: notices.append(text))
+	await _look(-0.6)
+
+	assert_bool(_interaction.place_target()).is_false()
+
+	assert_int(notices.size()).is_equal(1)
+	assert_bool(spawner.boars[0].tamed).is_false()
+	assert_int(_interaction.inventory.count_of(ItemTable.APPLE_SOUP)).is_equal(1)
