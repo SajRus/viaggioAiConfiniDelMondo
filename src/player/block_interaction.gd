@@ -7,15 +7,20 @@ signal altar_used(cell: Vector3i)
 const REACH: float = 5.0
 const HIGHLIGHT_GROWTH: float = 0.006
 const CRACK_GROWTH: float = 0.003
-const HOTBAR_KEY_COUNT: int = 8
+## The keys 1 to 9, then 0 for the tenth slot of the creative hotbar.
+const HOTBAR_KEY_COUNT: int = 10
 const TILE_CRACK_FIRST: int = 10
 
 @export var atlas: Texture2D
 
 var hotbar: Hotbar = Hotbar.new()
 var combat: Combat = Combat.new()
-## Set in survival: blocks come from here and broken blocks go here.
-var inventory: Inventory = null
+## Set in survival: blocks come from here and broken blocks go here. The
+## hotbar then selects its first slots.
+var inventory: Inventory = null:
+	set(value):
+		inventory = value
+		hotbar.slots = Hotbar.BLOCKS.size() if value == null else Inventory.HOTBAR_SLOTS
 ## Set in survival: food is eaten into it.
 var hunger: Hunger = null
 ## Rolls for the apples in the leaves; tests seed it.
@@ -53,6 +58,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	var key: InputEventKey = event as InputEventKey
 	if key != null and key.pressed and not key.echo:
 		var slot: int = key.physical_keycode - KEY_1
+		if key.physical_keycode == KEY_0:
+			slot = HOTBAR_KEY_COUNT - 1
 		if slot >= 0 and slot < HOTBAR_KEY_COUNT:
 			hotbar.select(slot)
 	var button: InputEventMouseButton = event as InputEventMouseButton
@@ -86,7 +93,7 @@ func selected_item() -> int:
 ## Creative: breaks the target at once.
 func break_target() -> bool:
 	update_target()
-	return _manager != null and BlockEditor.break_block(_manager, target)
+	return _manager != null and BlockEditor.break_block(_manager, target) >= 0
 
 
 ## Survival: one frame of holding the left button. Strikes the aimed boss,
@@ -128,13 +135,17 @@ func hold_break(delta: float) -> bool:
 		_show_crack()
 		return false
 	release_break()
-	if not BlockEditor.break_block(_manager, target):
+	var fallen_torches: int = BlockEditor.break_block(_manager, target)
+	if fallen_torches < 0:
 		return false
 	var drop: int = ItemTable.drop_of(block)
 	if block == BlockTable.LEAVES:
 		drop = ItemTable.leaf_drop(rng.randi_range(0, ItemTable.APPLE_ONE_IN - 1))
 	if drop != ItemTable.NONE:
 		inventory.add(drop, 1)
+	# The torches it held fall back into the inventory.
+	if fallen_torches > 0:
+		inventory.add(BlockTable.TORCH, fallen_torches)
 	return true
 
 

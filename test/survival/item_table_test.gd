@@ -26,7 +26,37 @@ func test_blocks_and_tools_are_items() -> void:
 	assert_bool(ItemTable.is_block(BlockTable.LAST_BLOCK + 1)).is_false()
 	assert_bool(ItemTable.is_known_item(BlockTable.LAST_BLOCK + 1)).is_false()
 	assert_bool(ItemTable.is_known_item(ItemTable.BORDER_GEM)).is_true()
-	assert_bool(ItemTable.is_known_item(ItemTable.BOAR_MEAT + 1)).is_false()
+	assert_bool(ItemTable.is_known_item(ItemTable.APPLE_SOUP)).is_true()
+	assert_bool(ItemTable.is_known_item(ItemTable.APPLE_SOUP + 1)).is_false()
+
+
+func test_the_items_of_the_5d_keep_their_ids() -> void:
+	var ids: Array[int] = [
+		BlockTable.TORCH, BlockTable.TORCH_NORTH, BlockTable.TORCH_EAST, BlockTable.TORCH_SOUTH,
+		BlockTable.TORCH_WEST, BlockTable.FENCE, ItemTable.BOWL, ItemTable.APPLE_SOUP,
+	]
+
+	assert_array(ids).is_equal([18, 19, 20, 21, 22, 23, 269, 270] as Array[int])
+
+
+func test_every_torch_gives_back_a_torch_at_once_and_a_fence_like_planks() -> void:
+	for torch: int in range(BlockTable.TORCH, BlockTable.TORCH_WEST + 1):
+		assert_int(ItemTable.drop_of(torch)).is_equal(BlockTable.TORCH)
+		assert_float(ItemTable.break_seconds(torch, ItemTable.NONE)).is_equal(ItemTable.HAND_FAST_SECONDS)
+		assert_str(ItemTable.display_name(torch)).is_equal("Torcia")
+	assert_int(ItemTable.drop_of(BlockTable.FENCE)).is_equal(BlockTable.FENCE)
+	assert_float(ItemTable.break_seconds(BlockTable.FENCE, ItemTable.NONE)).is_equal(ItemTable.HAND_WOOD_SECONDS)
+
+
+func test_bowl_and_soup_are_named_stack_and_have_their_icons() -> void:
+	assert_str(ItemTable.display_name(ItemTable.BOWL)).is_equal("Ciotola")
+	assert_str(ItemTable.display_name(ItemTable.APPLE_SOUP)).is_equal("Zuppa di mele")
+	assert_int(ItemTable.stack_limit(ItemTable.APPLE_SOUP)).is_equal(ItemTable.MAX_STACK)
+	assert_int(ItemTable.icon_tile(ItemTable.BOWL)).is_equal(37)
+	assert_int(ItemTable.icon_tile(ItemTable.APPLE_SOUP)).is_equal(38)
+	assert_int(ItemTable.icon_tile(BlockTable.TORCH)).is_equal(36)
+	assert_bool(ItemTable.is_block(ItemTable.BOWL)).is_false()
+	assert_bool(ItemTable.is_food(ItemTable.APPLE_SOUP)).is_false()
 
 
 func test_gems_are_not_blocks_and_stack() -> void:

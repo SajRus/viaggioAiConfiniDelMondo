@@ -24,16 +24,23 @@ static func body_box(feet: Vector3) -> AABB:
 	return AABB(feet - Vector3(HALF_WIDTH, 0.0, HALF_WIDTH), Vector3(HALF_WIDTH * 2.0, HEIGHT, HALF_WIDTH * 2.0))
 
 
-## Solid blocks overlapping [param box].
+## Blocks that bodies bump into overlapping [param box]. Torches are not
+## among them; a fence is, also where it rises half a block into the cell above.
 static func solid_cells(world: WorldData, box: AABB) -> Array[Vector3i]:
 	var cells: Array[Vector3i] = []
 	var low: Vector3i = Vector3i((box.position + Vector3.ONE * EPSILON).floor())
 	var high: Vector3i = Vector3i((box.end - Vector3.ONE * EPSILON).floor())
-	for y: int in range(low.y, high.y + 1):
+	var fence_top: float = ChunkMesher.FENCE_COLLISION_HEIGHT - 1.0
+	var reaches_below: bool = box.position.y + EPSILON < low.y + fence_top
+	for y: int in range(low.y - 1 if reaches_below else low.y, high.y + 1):
 		for z: int in range(low.z, high.z + 1):
 			for x: int in range(low.x, high.x + 1):
-				if BlockRegistry.solid[world.get_block_world(x, y, z)] == 1:
-					cells.append(Vector3i(x, y, z))
+				var id: int = world.get_block_world(x, y, z)
+				if BlockRegistry.collides[id] == 0:
+					continue
+				if y < low.y and BlockRegistry.shape[id] != BlockTable.SHAPE_FENCE:
+					continue
+				cells.append(Vector3i(x, y, z))
 	return cells
 
 

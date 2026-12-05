@@ -155,8 +155,10 @@ func _process(delta: float) -> void:
 		queue_free()
 
 
+## Torches held by the broken block are lost, like the blocks the giant breaks.
 func _break(cell: Vector3i) -> void:
 	if _manager.set_block(cell.x, cell.y, cell.z, BlockTable.AIR):
+		BlockEditor.detach_torches(_manager, cell)
 		_break_left = BREAK_SECONDS
 
 
@@ -169,6 +171,9 @@ func _throw(direction: Vector3, goal: Vector3) -> void:
 	var x: int = floori(source.x)
 	var z: int = floori(source.z)
 	var y: int = _world.surface_height(x, z)
+	# A torch on top is not thrown: the block under it is.
+	while y >= 0 and BlockRegistry.collides[_world.get_block_world(x, y, z)] == 0:
+		y -= 1
 	if y < 0 or _world.get_block_world(x, y, z) == BlockTable.ALTAR:
 		return
 	_break(Vector3i(x, y, z))

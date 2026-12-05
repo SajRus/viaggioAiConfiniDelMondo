@@ -1,6 +1,9 @@
 class_name ChunkManager
 extends RefCounted
 
+## Emitted by every block written, before the rebuild.
+signal block_changed(cell: Vector3i, old_id: int, new_id: int)
+
 var _world: WorldData
 var _mesher: ChunkMesher
 var _nodes: Array[ChunkNode]
@@ -21,7 +24,9 @@ func get_block(x: int, y: int, z: int) -> int:
 func set_block(x: int, y: int, z: int, id: int) -> bool:
 	if not _world.is_inside(x, y, z) or _world.get_block_world(x, y, z) == id:
 		return false
+	var old_id: int = _world.get_block_world(x, y, z)
 	_world.set_block_world(x, y, z, id)
+	block_changed.emit(Vector3i(x, y, z), old_id, id)
 	var chunk_x: int = x >> WorldData.CHUNK_BITS
 	var chunk_z: int = z >> WorldData.CHUNK_BITS
 	var local_x: int = x & WorldData.CHUNK_MASK
@@ -39,9 +44,10 @@ func set_block(x: int, y: int, z: int, id: int) -> bool:
 
 
 ## Rebuilds every marked chunk and returns their indices. The block scan is
-## split into layer ranges that run in parallel on worker threads, then each
-## chunk turns its faces into surfaces, also in parallel. Mesh and collision
-## are created here on the main thread, so the edit shows in this frame.
+## split into layer ranges that run in parallel on worker threads, then the
+## shaped blocks of each chunk are built in parts, and each chunk turns its
+## faces into surfaces, also in parallel. Mesh and collision are created here
+## on the main thread, so the edit shows in this frame.
 func flush() -> PackedInt32Array:
 	var rebuilt: PackedInt32Array = _dirty_indices
 	_dirty_indices = PackedInt32Array()
@@ -54,6 +60,13 @@ func flush() -> PackedInt32Array:
 		jobs.append(job)
 		slices.append_array(job.slices)
 	_run_on_workers(func(slice: int) -> void: slices[slice].run(_mesher), slices.size())
+	for job: MeshingJob in jobs:
+		job.join()
+	_run_on_workers(
+		func(part: int) -> void:
+			jobs[part >> MeshingJob.SHAPED_PART_BITS].build_shaped_part(part & (MeshingJob.SHAPED_PARTS - 1), _mesher),
+		jobs.size() * MeshingJob.SHAPED_PARTS
+	)
 	_run_on_workers(func(job: int) -> void: jobs[job].finish(_mesher), jobs.size())
 	for job: int in jobs.size():
 		_nodes[rebuilt[job]].apply_surfaces(jobs[job].surfaces)

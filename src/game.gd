@@ -31,6 +31,8 @@ var _message_left: float = 0.0
 @onready var _bearer: BearerSpawner = $BearerSpawner
 @onready var _day_night: DayNight = $DayNight
 @onready var _boars: BoarSpawner = $BoarSpawner
+@onready var _torches: TorchLights = $TorchLights
+@onready var _camera: Camera3D = $Player/Head/Camera
 
 
 func _ready() -> void:
@@ -61,6 +63,7 @@ func _process(delta: float) -> void:
 		return
 	_compass.text = Compass.text(_player.yaw, _player.global_position)
 	_day_night.advance(delta)
+	_torches.update(_camera.global_position)
 	if inventory != null:
 		_boars.blocked = _arena.dragon != null or _bearer.bearer != null
 		hunger.update(delta, health)
@@ -108,6 +111,8 @@ func show_message(text: String) -> void:
 
 func _on_world_loaded() -> void:
 	_interaction.setup(_world.data, _world.manager)
+	_torches.find_torches(_world.data)
+	_world.manager.block_changed.connect(_torches.on_block_changed)
 	if is_survival():
 		_arena.setup(_world.data, _world.arena_center(), TerrainGenerator.ARENA_HALF, inventory, _player)
 		_bearer.setup(_world.data, _world.manager, _player)

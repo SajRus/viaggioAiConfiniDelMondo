@@ -167,3 +167,51 @@ func test_creative_places_blocks_on_the_altar_like_on_any_block() -> void:
 
 	assert_array(used).is_empty()
 	assert_int(_world.get_block_world(above.x, above.y, above.z)).is_equal(_interaction.hotbar.selected_block())
+
+
+func test_key_zero_selects_the_tenth_creative_slot() -> void:
+	var key: InputEventKey = InputEventKey.new()
+	key.physical_keycode = KEY_0
+	key.pressed = true
+
+	_interaction.call("_unhandled_input", key)
+
+	assert_int(_interaction.hotbar.selected_index).is_equal(9)
+	assert_int(_interaction.selected_item()).is_equal(BlockTable.FENCE)
+
+
+func test_a_survival_hotbar_has_eight_slots() -> void:
+	_interaction.inventory = Inventory.new()
+
+	_interaction.hotbar.select(9)
+
+	assert_int(_interaction.hotbar.slots).is_equal(Inventory.HOTBAR_SLOTS)
+	assert_int(_interaction.hotbar.selected_index).is_equal(0)
+
+
+func test_a_torch_from_the_inventory_stands_on_the_floor() -> void:
+	_interaction.inventory = Inventory.new()
+	_interaction.inventory.add(BlockTable.TORCH, 4)
+	await _look(-1.0)
+	_interaction.update_target()
+	var above: Vector3i = _interaction.target.block + _interaction.target.normal
+
+	assert_bool(_interaction.place_target()).is_true()
+
+	assert_int(_world.get_block_world(above.x, above.y, above.z)).is_equal(BlockTable.TORCH)
+	assert_int(_interaction.inventory.count_of(BlockTable.TORCH)).is_equal(3)
+
+
+func test_breaking_the_wall_of_a_torch_gives_the_torch_back() -> void:
+	_interaction.inventory = Inventory.new()
+	await _look(-1.2)
+	_interaction.update_target()
+	var block: Vector3i = _interaction.target.block
+	# A hole east of the target, with a torch leaning on the target to its west.
+	_world.set_block_world(block.x + 1, block.y, block.z, BlockTable.TORCH_WEST)
+
+	assert_bool(_interaction.hold_break(ItemTable.HAND_STONE_SECONDS)).is_true()
+
+	assert_int(_world.get_block_world(block.x + 1, block.y, block.z)).is_equal(BlockTable.AIR)
+	assert_int(_interaction.inventory.count_of(BlockTable.STONE)).is_equal(1)
+	assert_int(_interaction.inventory.count_of(BlockTable.TORCH)).is_equal(1)

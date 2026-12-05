@@ -22,7 +22,24 @@ const GEM_OBSIDIAN: int = 14
 const GEM_GOLD: int = 15
 const GEM_DIAMOND: int = 16
 const GEM_AMETHYST: int = 17
-const LAST_BLOCK: int = GEM_AMETHYST
+## Blocks with a shape of their own instead of a cube. A wall torch leans on the
+## block to its north, east, south or west.
+const TORCH: int = 18
+const TORCH_NORTH: int = 19
+const TORCH_EAST: int = 20
+const TORCH_SOUTH: int = 21
+const TORCH_WEST: int = 22
+const FENCE: int = 23
+const LAST_BLOCK: int = FENCE
+
+## Values of [member shape]: a cube, or one of the shapes the mesher draws.
+const SHAPE_CUBE: int = 0
+const SHAPE_TORCH: int = 1
+const SHAPE_TORCH_NORTH: int = 2
+const SHAPE_TORCH_EAST: int = 3
+const SHAPE_TORCH_SOUTH: int = 4
+const SHAPE_TORCH_WEST: int = 5
+const SHAPE_FENCE: int = 6
 
 const ATLAS_COLUMN_BITS: int = 3
 const ATLAS_COLUMNS: int = 1 << ATLAS_COLUMN_BITS
@@ -43,6 +60,7 @@ const TILE_STONE_BRICKS: int = 16
 const TILE_ARENA_STONE: int = 17
 const TILE_ALTAR: int = 18
 const TILE_GEM_RUBY: int = 19
+const TILE_TORCH: int = 36
 
 const MAX_TYPES: int = 256
 
@@ -53,10 +71,15 @@ var occluding: PackedByteArray = PackedByteArray()
 var tile_top: PackedByteArray = PackedByteArray()
 var tile_side: PackedByteArray = PackedByteArray()
 var tile_bottom: PackedByteArray = PackedByteArray()
+## [constant SHAPE_CUBE] for cubes. Shaped blocks never hide a neighbor's face.
+var shape: PackedByteArray = PackedByteArray()
+## True when bodies bump into the block: every solid block but the torches,
+## which the crosshair still selects.
+var collides: PackedByteArray = PackedByteArray()
 
 
 func _init() -> void:
-	for table: PackedByteArray in [solid, transparent, occluding, tile_top, tile_side, tile_bottom]:
+	for table: PackedByteArray in [solid, transparent, occluding, tile_top, tile_side, tile_bottom, shape, collides]:
 		table.resize(MAX_TYPES)
 		table.fill(0)
 	_define(GRASS, TILE_GRASS_TOP, TILE_GRASS_SIDE, TILE_DIRT, false)
@@ -73,6 +96,9 @@ func _init() -> void:
 	for id: int in range(GEM_RUBY, GEM_AMETHYST + 1):
 		var tile: int = TILE_GEM_RUBY + id - GEM_RUBY
 		_define(id, tile, tile, tile, false)
+	for id: int in range(TORCH, TORCH_WEST + 1):
+		_define_shaped(id, SHAPE_TORCH + id - TORCH, TILE_TORCH)
+	_define_shaped(FENCE, SHAPE_FENCE, TILE_PLANKS)
 
 
 static func tile_uv_origin(tile: int) -> Vector2:
@@ -81,8 +107,15 @@ static func tile_uv_origin(tile: int) -> Vector2:
 
 func _define(id: int, top: int, side: int, bottom: int, is_transparent: bool) -> void:
 	solid[id] = 1
+	collides[id] = 1
 	transparent[id] = 1 if is_transparent else 0
 	occluding[id] = 0 if is_transparent else 1
 	tile_top[id] = top
 	tile_side[id] = side
 	tile_bottom[id] = bottom
+
+
+func _define_shaped(id: int, block_shape: int, tile: int) -> void:
+	_define(id, tile, tile, tile, true)
+	shape[id] = block_shape
+	collides[id] = 0 if block_shape != SHAPE_FENCE else 1

@@ -9,6 +9,7 @@ signal closed
 
 const SLOT_SIZE: float = 56.0
 const COLUMNS: int = 8
+const RECIPE_COLUMNS: int = 2
 const COLOR_DIM: Color = Color(0.0, 0.0, 0.0, 0.55)
 
 @export var atlas: Texture2D
@@ -111,12 +112,17 @@ func _build() -> void:
 	var recipes_title: Label = Label.new()
 	recipes_title.text = "Ricette"
 	column.add_child(recipes_title)
+	# Two columns: eleven recipes in one would not fit a small window.
+	var recipe_grid: GridContainer = GridContainer.new()
+	recipe_grid.columns = RECIPE_COLUMNS
+	column.add_child(recipe_grid)
 	for index: int in _recipes.size():
 		var button: Button = Button.new()
 		button.focus_mode = Control.FOCUS_NONE
 		button.text = _recipes[index].describe()
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.pressed.connect(craft.bind(index))
-		column.add_child(button)
+		recipe_grid.add_child(button)
 		_recipe_buttons.append(button)
 
 

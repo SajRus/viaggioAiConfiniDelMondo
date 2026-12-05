@@ -1,7 +1,9 @@
 class_name ChunkNode
 extends StaticBody3D
 
+## Cube faces; the quads of the shaped blocks are counted apart.
 var face_count: int = 0
+var shaped_quads: int = 0
 
 var _mesh_instance: MeshInstance3D = MeshInstance3D.new()
 var _collision: CollisionShape3D = CollisionShape3D.new()
@@ -27,8 +29,10 @@ func apply_surfaces(surfaces: Array[ChunkSurfaceArrays]) -> void:
 	_collision.shape = _shape
 	_collision.disabled = faces.is_empty()
 	face_count = 0
+	shaped_quads = 0
 	for surface: ChunkSurfaceArrays in surfaces:
 		face_count += surface.face_count
+		shaped_quads += surface.shaped_quads
 
 
 func collision_faces() -> PackedVector3Array:

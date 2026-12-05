@@ -52,6 +52,6 @@ func advance(delta: float, player_feet: Vector3) -> bool:
 		hit_player.emit(DAMAGE, away * PUSH_SPEED + Vector3.UP * PUSH_LIFT)
 		return false
 	var cell: Vector3i = Vector3i(position.floor())
-	if BlockRegistry.solid[_world.get_block_world(cell.x, cell.y, cell.z)] == 1:
+	if BlockRegistry.collides[_world.get_block_world(cell.x, cell.y, cell.z)] == 1:
 		return false
 	return flown < MAX_DISTANCE

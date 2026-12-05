@@ -51,6 +51,37 @@ func test_breaks_a_wall_of_two_blocks() -> void:
 	assert_int(planner.target.y).is_equal(GROUND + 1)
 
 
+func test_walks_through_torches() -> void:
+	var world: WorldData = _flat_world()
+	_wall(world, 3, BlockTable.TORCH)
+	var planner: GiantPlanner = GiantPlanner.new()
+
+	assert_int(planner.plan(world, FEET, GOAL)).is_equal(GiantPlanner.Action.WALK)
+
+
+func test_a_fence_is_too_high_to_jump_and_is_broken() -> void:
+	var world: WorldData = _flat_world()
+	_wall(world, 1, BlockTable.FENCE)
+	var planner: GiantPlanner = GiantPlanner.new()
+
+	var action: GiantPlanner.Action = planner.plan(world, FEET, GOAL)
+
+	assert_int(action).is_equal(GiantPlanner.Action.BREAK)
+	assert_int(planner.target.x).is_equal(FRONT_X)
+	assert_int(planner.target.y).is_equal(GROUND)
+
+
+func test_a_fence_rises_half_a_block_into_the_cell_above() -> void:
+	var world: WorldData = _flat_world()
+	world.set_block_world(4, GROUND, 4, BlockTable.FENCE)
+
+	var low: Array[Vector3i] = GiantPlanner.solid_cells(world, AABB(Vector3(4.2, GROUND + 1.4, 4.2), Vector3(0.5, 1.0, 0.5)))
+	var high: Array[Vector3i] = GiantPlanner.solid_cells(world, AABB(Vector3(4.2, GROUND + 1.5, 4.2), Vector3(0.5, 1.0, 0.5)))
+
+	assert_array(low).is_equal([Vector3i(4, GROUND, 4)] as Array[Vector3i])
+	assert_array(high).is_empty()
+
+
 func test_breaks_the_block_over_a_step_before_jumping() -> void:
 	var world: WorldData = _flat_world()
 	_wall(world, 1)
