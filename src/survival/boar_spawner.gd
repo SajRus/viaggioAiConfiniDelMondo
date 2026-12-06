@@ -77,9 +77,9 @@ func _physics_process(delta: float) -> void:
 	for boar: Boar in boars.duplicate():
 		if flat_distance(boar.feet(), _prey.global_position) > DESPAWN_DISTANCE:
 			_take_away(boar)
-	for pet: Boar in pets:
-		if flat_distance(pet.feet(), _prey.global_position) > PET_RETURN_DISTANCE:
-			pet.teleport(return_place(_data, _prey.global_position))
+	for pet: int in pets.size():
+		if flat_distance(pets[pet].feet(), _prey.global_position) > PET_RETURN_DISTANCE:
+			pets[pet].teleport(return_place(_data, _prey.global_position, pet))
 	assign_defenders()
 	_spawn_left -= delta
 	if _spawn_left > 0.0:
@@ -158,9 +158,10 @@ func assign_defenders() -> void:
 
 
 ## A place beside [param player] where a boar fits, or the player's own feet.
-static func return_place(data: WorldData, player: Vector3) -> Vector3:
-	for offset: Vector3 in RETURN_OFFSETS:
-		var feet: Vector3 = player + offset
+## Each tamed boar, by its [param index], tries the places in its own order.
+static func return_place(data: WorldData, player: Vector3, index: int = 0) -> Vector3:
+	for place: int in RETURN_OFFSETS.size():
+		var feet: Vector3 = player + RETURN_OFFSETS[(index + place) % RETURN_OFFSETS.size()]
 		if GiantPlanner.solid_cells(data, BoarBrain.body_box(feet)).is_empty():
 			return feet
 	return player

@@ -61,6 +61,16 @@ static func is_gem(item: int) -> bool:
 	return item >= RUBY and item <= BORDER_GEM
 
 
+## The block a gem becomes when placed after the victory: each mother gem its
+## gem block, the Border Gem the block of its own. [constant NONE] otherwise.
+static func gem_block(item: int) -> int:
+	if item == BORDER_GEM:
+		return BlockTable.BORDER_GEM_BLOCK
+	if is_gem(item):
+		return BlockTable.GEM_RUBY + item - RUBY
+	return NONE
+
+
 static func is_food(item: int) -> bool:
 	return item == APPLE or item == BOAR_MEAT
 
@@ -91,6 +101,8 @@ static func drop_of(block: int) -> int:
 		return RUBY + block - BlockTable.GEM_RUBY
 	if block >= BlockTable.TORCH and block <= BlockTable.TORCH_WEST:
 		return BlockTable.TORCH
+	if block == BlockTable.BORDER_GEM_BLOCK:
+		return BORDER_GEM
 	match block:
 		BlockTable.GRASS:
 			return BlockTable.DIRT
@@ -124,7 +136,7 @@ static func break_seconds(block: int, held: int) -> float:
 			return UNBREAKABLE if block == BlockTable.STONE_BRICKS else HAND_STONE_SECONDS
 		BlockTable.ALTAR:
 			return UNBREAKABLE
-	if block >= BlockTable.GEM_RUBY and block <= BlockTable.GEM_AMETHYST:
+	if (block >= BlockTable.GEM_RUBY and block <= BlockTable.GEM_AMETHYST) or block == BlockTable.BORDER_GEM_BLOCK:
 		return GEM_BLOCK_SECONDS
 	return HAND_SOFT_SECONDS
 
@@ -202,6 +214,8 @@ static func display_name(item: int) -> String:
 			return "Torcia"
 		BlockTable.FENCE:
 			return "Staccionata"
+		BlockTable.BORDER_GEM_BLOCK:
+			return "Blocco della Gemma del Confine"
 		WOODEN_PICKAXE:
 			return "Piccone di legno"
 		STONE_PICKAXE:

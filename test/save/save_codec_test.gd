@@ -373,6 +373,67 @@ func test_a_tamed_boars_section_of_the_wrong_length_is_rejected() -> void:
 	assert_object(SaveCodec.decode(bytes)).is_null()
 
 
+func _victory_sample() -> WorldSave:
+	var state: WorldSave = _journey_sample()
+	state.gifts_pending = 0b1000001
+	return state
+
+
+## [param bytes] without the section [param tag].
+func _without_section(bytes: PackedByteArray, tag: String) -> PackedByteArray:
+	var offset: int = _find_section(bytes, tag)
+	var end: int = offset + SaveCodec.SECTION_HEADER_BYTES + bytes.decode_u32(offset + 4)
+	var cut: PackedByteArray = bytes.slice(0, offset)
+	cut.append_array(bytes.slice(end))
+	return cut
+
+
+func test_victory_gems_still_due_are_saved_before_the_world() -> void:
+	var bytes: PackedByteArray = SaveCodec.encode(_victory_sample())
+	var gift: int = _find_section(bytes, SaveCodec.TAG_GIFT)
+
+	assert_bool(_find_section(bytes, SaveCodec.TAG_PETS) < gift and gift < _find_section(bytes, SaveCodec.TAG_WORLD)).is_true()
+	assert_int(bytes.decode_u32(gift + 4)).is_equal(SaveCodec.GIFT_BYTES)
+	assert_int(SaveCodec.decode(bytes).gifts_pending).is_equal(0b1000001)
+
+
+func test_creative_save_has_no_gift_section() -> void:
+	assert_int(_find_section(SaveCodec.encode(_sample()), SaveCodec.TAG_GIFT)).is_equal(-1)
+
+
+func test_a_won_journey_without_gift_section_still_has_every_gem_to_come() -> void:
+	var bytes: PackedByteArray = _without_section(SaveCodec.encode(_victory_sample()), SaveCodec.TAG_GIFT)
+
+	assert_int(SaveCodec.decode(bytes).gifts_pending).is_equal(VictoryGifts.ALL)
+
+
+func test_a_journey_not_won_without_gift_section_has_no_gem_to_come() -> void:
+	var state: WorldSave = _journey_sample()
+	state.bearer_defeated = false
+	var bytes: PackedByteArray = _without_section(SaveCodec.encode(state), SaveCodec.TAG_GIFT)
+
+	assert_int(SaveCodec.decode(bytes).gifts_pending).is_equal(0)
+
+
+func test_gems_due_before_the_victory_or_unknown_are_rejected() -> void:
+	var early: WorldSave = _victory_sample()
+	early.bearer_defeated = false
+	var unknown: WorldSave = _victory_sample()
+	unknown.gifts_pending = 0x80
+
+	assert_object(SaveCodec.decode(SaveCodec.encode(early))).is_null()
+	assert_object(SaveCodec.decode(SaveCodec.encode(unknown))).is_null()
+
+
+func test_a_gift_section_of_the_wrong_length_is_rejected() -> void:
+	var bytes: PackedByteArray = SaveCodec.encode(_victory_sample())
+	var gift: int = _find_section(bytes, SaveCodec.TAG_GIFT)
+	bytes.encode_u32(gift + 4, SaveCodec.GIFT_BYTES + 1)
+	bytes.insert(gift + SaveCodec.SECTION_HEADER_BYTES, 0)
+
+	assert_object(SaveCodec.decode(bytes)).is_null()
+
+
 func test_seed_from_text() -> void:
 	assert_int(WorldSave.seed_from_text(" 123 ")).is_equal(123)
 	assert_int(WorldSave.seed_from_text("ciao")).is_equal("ciao".hash())

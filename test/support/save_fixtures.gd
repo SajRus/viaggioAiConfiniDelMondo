@@ -20,6 +20,9 @@ const V2_HUNGRY: String = "res://test/save/fixtures/world_v2_hungry.sav"
 ## The hungry file with the tamed boars of the 5d: a day boar at
 ## (132.5, 45, 126.5) and a night boar at (128.5, 45, 124.5).
 const V2_PETS: String = "res://test/save/fixtures/world_v2_pets.sav"
+## The pets file with the journey won and the gifts of the 5d: the ruby and
+## the Border Gem still to hand over.
+const V2_VICTORY: String = "res://test/save/fixtures/world_v2_victory.sav"
 const WORLD_SEED: int = 1234
 const PLAYER_POSITION: Vector3 = Vector3(130.5, 45.25, 126.5)
 ## Blocks edited in the version 1 file: a small house and a dug hole.

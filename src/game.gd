@@ -7,6 +7,7 @@ const MESSAGE_SECONDS: float = 3.0
 var inventory: Inventory = null
 var health: Health = Health.new()
 var hunger: Hunger = Hunger.new()
+var gifts: VictoryGifts = VictoryGifts.new()
 var altar: Altar = Altar.new()
 ## Survival only: counted while the game is not paused.
 var play_seconds: float = 0.0
@@ -66,6 +67,7 @@ func _process(delta: float) -> void:
 	_torches.update(_camera.global_position)
 	if inventory != null:
 		_boars.blocked = _arena.dragon != null or _bearer.bearer != null
+		gifts.deliver(inventory)
 		hunger.update(delta, health)
 		health.update(delta, hunger.allows_regen())
 		play_seconds += delta
@@ -141,6 +143,8 @@ func _restore_journey() -> void:
 	altar.placed = _session.gems_placed
 	if altar.placed:
 		_bearer.restore(_world.altar_position(), _session.bearer_defeated)
+	gifts.pending = _session.gifts_pending
+	_interaction.gems_placeable = _session.bearer_defeated
 
 
 func _on_player_landed(fall_height: float) -> void:
@@ -152,6 +156,8 @@ func _on_altar_used(cell: Vector3i) -> void:
 
 
 func _on_bearer_defeated() -> void:
+	gifts.grant_all(inventory)
+	_interaction.gems_placeable = true
 	_interaction.release_break()
 	_pause.enabled = false
 	_inventory_view.enabled = false
@@ -160,6 +166,7 @@ func _on_bearer_defeated() -> void:
 
 func _on_continue_requested() -> void:
 	_victory.close()
+	show_message("Le 7 gemme sono tue: ora puoi piazzarle come blocchi")
 	_pause.enabled = true
 	_inventory_view.enabled = true
 
@@ -216,6 +223,7 @@ func _save() -> bool:
 		state.border_gem_pending = _arena.gem_pending
 		state.gems_placed = altar.placed
 		state.bearer_defeated = _bearer.defeated
+		state.gifts_pending = gifts.pending
 		state.play_seconds = floori(play_seconds)
 		for pet: Boar in _boars.pets:
 			state.pet_forms.append(pet.brain.form)

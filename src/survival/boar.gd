@@ -20,6 +20,12 @@ const COLOR_NIGHT_EYES: Color = Color(1.0, 0.1, 0.05)
 const NIGHT_EYES_GLOW: float = 4.0
 const COLOR_FLASH: Color = Color(1.0, 0.25, 0.25)
 const COLOR_COLLAR: Color = Color(0.85, 0.08, 0.08)
+## Boars are on a physics layer of their own: they bump into the world and the
+## player, on layer 1, but not into each other, and the player, who only looks
+## at layer 1, never feels them. Two boars in one place would otherwise be
+## flung apart, and could push the player into the ground.
+const BOAR_LAYER: int = 2
+const BOAR_MASK: int = 1
 const FLASH_SECONDS: float = 0.15
 const STRIDE_SPEED: float = 10.0
 const STRIDE_ANGLE: float = 0.6
@@ -64,6 +70,8 @@ func _ready() -> void:
 		eyes.emission_enabled = true
 		eyes.emission = COLOR_NIGHT_EYES
 		eyes.emission_energy_multiplier = NIGHT_EYES_GLOW
+	body.collision_layer = BOAR_LAYER
+	body.collision_mask = BOAR_MASK
 	var shape: BoxShape3D = BoxShape3D.new()
 	shape.size = Vector3(BoarBrain.HALF_WIDTH * 2.0, BoarBrain.HEIGHT, BoarBrain.HALF_WIDTH * 2.0)
 	var collision: CollisionShape3D = CollisionShape3D.new()

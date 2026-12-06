@@ -259,3 +259,20 @@ func test_a_fifth_boar_is_not_tamed_and_the_player_is_told() -> void:
 	assert_int(notices.size()).is_equal(1)
 	assert_bool(spawner.boars[0].tamed).is_false()
 	assert_int(_interaction.inventory.count_of(ItemTable.APPLE_SOUP)).is_equal(1)
+
+
+func test_gems_are_placed_as_blocks_only_after_the_victory() -> void:
+	_interaction.inventory = Inventory.new()
+	_interaction.inventory.add(ItemTable.BORDER_GEM, 1)
+	await _look(-1.0)
+	_interaction.update_target()
+	var above: Vector3i = _interaction.target.block + _interaction.target.normal
+
+	assert_bool(_interaction.place_target()).is_false()
+	assert_int(_world.get_block_world(above.x, above.y, above.z)).is_equal(BlockTable.AIR)
+
+	_interaction.gems_placeable = true
+
+	assert_bool(_interaction.place_target()).is_true()
+	assert_int(_world.get_block_world(above.x, above.y, above.z)).is_equal(BlockTable.BORDER_GEM_BLOCK)
+	assert_int(_interaction.inventory.count_of(ItemTable.BORDER_GEM)).is_equal(0)

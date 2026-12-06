@@ -25,6 +25,8 @@ var inventory: Inventory = null:
 		hotbar.slots = Hotbar.BLOCKS.size() if value == null else Inventory.HOTBAR_SLOTS
 ## Set in survival: food is eaten into it.
 var hunger: Hunger = null
+## Survival: true once the journey is won, when gems are placed as blocks.
+var gems_placeable: bool = false
 ## Set in survival: the apple soup tames its wild boars.
 var boars: BoarSpawner = null
 ## Rolls for the apples in the leaves; tests seed it.
@@ -172,6 +174,8 @@ func place_target() -> bool:
 	var item: int = selected_item()
 	if item == ItemTable.APPLE_SOUP:
 		return _feed_soup()
+	if gems_placeable and ItemTable.is_gem(item):
+		item = ItemTable.gem_block(item)
 	if hunger != null and ItemTable.is_food(item):
 		if not hunger.eat(item):
 			return false

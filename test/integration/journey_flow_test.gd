@@ -104,6 +104,10 @@ func test_the_giant_comes_back_near_the_altar_and_its_defeat_brings_victory() ->
 	victory.continue_requested.emit()
 	assert_bool(victory.visible).is_false()
 	assert_bool(get_tree().paused).is_false()
+	var inventory: Inventory = _game.get("inventory")
+	for gem: int in Altar.GEMS:
+		assert_int(inventory.count_of(gem)).is_equal(1)
+	assert_bool((_game.get_node("Player/Interaction") as BlockInteraction).gems_placeable).is_true()
 
 
 func test_saving_keeps_the_journey_and_the_time() -> void:
@@ -119,6 +123,7 @@ func test_saving_keeps_the_journey_and_the_time() -> void:
 	assert_bool(saved.gems_placed).is_true()
 	assert_bool(saved.bearer_defeated).is_true()
 	assert_int(saved.play_seconds).is_between(600, 601)
+	assert_int(saved.gifts_pending).is_equal(0)
 
 
 func test_a_defeated_giant_never_comes_back_after_reloading() -> void:
@@ -130,3 +135,15 @@ func test_a_defeated_giant_never_comes_back_after_reloading() -> void:
 
 	assert_object(_spawner().bearer).is_null()
 	assert_bool((_game.get_node("VictoryLayer/Victory") as VictoryScreen).visible).is_false()
+
+
+func test_a_journey_won_before_the_5d_brings_the_gems_on_loading() -> void:
+	var state: WorldSave = _gems_placed()
+	state.bearer_defeated = true
+	state.gifts_pending = VictoryGifts.ALL
+	await _start(state)
+
+	var inventory: Inventory = _game.get("inventory")
+	for gem: int in Altar.GEMS:
+		assert_int(inventory.count_of(gem)).is_equal(1)
+	assert_bool((_game.get_node("Player/Interaction") as BlockInteraction).gems_placeable).is_true()
