@@ -12,6 +12,7 @@ const TAG_SURVIVAL: String = "SURV"
 const TAG_TRIP: String = "TRIP"
 const TAG_FOOD: String = "FOOD"
 const TAG_PETS: String = "PETS"
+const TAG_GIFT: String = "GIFT"
 const TAG_TIME: String = "TIME"
 const TAG_WORLD: String = "WRLD"
 const PLAYER_BYTES: int = 12
@@ -29,6 +30,7 @@ const FOOD_BYTES: int = 1
 ## The count, then per tamed boar its form and the three floats of its feet.
 const PETS_COUNT_BYTES: int = 1
 const PET_BYTES: int = 13
+const GIFT_BYTES: int = 1
 const TIME_BYTES: int = 2
 const COMPRESSION: FileAccess.CompressionMode = FileAccess.COMPRESSION_ZSTD
 const MAX_CHUNKS_PER_SIDE: int = 64
@@ -56,6 +58,8 @@ static func encode(state: WorldSave) -> PackedByteArray:
 		var food: PackedByteArray = PackedByteArray([state.hunger])
 		_put_section(output, TAG_FOOD, food)
 		_put_section(output, TAG_PETS, _pets_content(state))
+		var gift: PackedByteArray = PackedByteArray([state.gifts_pending])
+		_put_section(output, TAG_GIFT, gift)
 	var time: PackedByteArray = PackedByteArray()
 	time.resize(TIME_BYTES)
 	time.encode_u16(0, state.day_seconds)
@@ -137,6 +141,7 @@ static func _trip_content(state: WorldSave) -> PackedByteArray:
 static func _decode_v2(input: StreamPeerBuffer) -> WorldSave:
 	var state: WorldSave = WorldSave.new()
 	var has_world: bool = false
+	var has_gift: bool = false
 	while input.get_available_bytes() > 0:
 		if input.get_available_bytes() < SECTION_HEADER_BYTES:
 			return null
@@ -161,6 +166,11 @@ static func _decode_v2(input: StreamPeerBuffer) -> WorldSave:
 		elif tag == tag_value(TAG_PETS):
 			if not _read_pets(content, state):
 				return null
+		elif tag == tag_value(TAG_GIFT):
+			if content.size() != GIFT_BYTES or content.decode_u8(0) & ~VictoryGifts.ALL != 0:
+				return null
+			state.gifts_pending = content.decode_u8(0)
+			has_gift = true
 		elif tag == tag_value(TAG_TIME):
 			if content.size() != TIME_BYTES or content.decode_u16(0) >= DayCycle.LENGTH:
 				return null
@@ -169,6 +179,12 @@ static func _decode_v2(input: StreamPeerBuffer) -> WorldSave:
 			if not _read_world(content, state):
 				return null
 			has_world = true
+	# Gems due before the giant is defeated could not have been won.
+	if state.gifts_pending != 0 and not state.bearer_defeated:
+		return null
+	# A journey won before the 5d: the seven gems are still to come.
+	if not has_gift and state.bearer_defeated:
+		state.gifts_pending = VictoryGifts.ALL
 	return state if has_world else null
 
 

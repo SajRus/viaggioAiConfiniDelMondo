@@ -30,7 +30,9 @@ const TORCH_EAST: int = 20
 const TORCH_SOUTH: int = 21
 const TORCH_WEST: int = 22
 const FENCE: int = 23
-const LAST_BLOCK: int = FENCE
+## The block the Border Gem becomes once the journey is won (RF-37).
+const BORDER_GEM_BLOCK: int = 24
+const LAST_BLOCK: int = BORDER_GEM_BLOCK
 
 ## Values of [member shape]: a cube, or one of the shapes the mesher draws.
 const SHAPE_CUBE: int = 0
@@ -61,6 +63,7 @@ const TILE_ARENA_STONE: int = 17
 const TILE_ALTAR: int = 18
 const TILE_GEM_RUBY: int = 19
 const TILE_TORCH: int = 36
+const TILE_BORDER_GEM_BLOCK: int = 39
 
 const MAX_TYPES: int = 256
 
@@ -99,6 +102,7 @@ func _init() -> void:
 	for id: int in range(TORCH, TORCH_WEST + 1):
 		_define_shaped(id, SHAPE_TORCH + id - TORCH, TILE_TORCH)
 	_define_shaped(FENCE, SHAPE_FENCE, TILE_PLANKS)
+	_define(BORDER_GEM_BLOCK, TILE_BORDER_GEM_BLOCK, TILE_BORDER_GEM_BLOCK, TILE_BORDER_GEM_BLOCK, false)
 
 
 static func tile_uv_origin(tile: int) -> Vector2:

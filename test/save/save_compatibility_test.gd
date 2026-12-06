@@ -155,7 +155,28 @@ func test_version_2_pets_save_keeps_the_tamed_boars_and_the_rest() -> void:
 	assert_str(SaveFixtures.sha256(state.blocks)).is_equal(SaveFixtures.WORLD_SHA256)
 
 
-func test_the_pets_save_is_written_back_byte_for_byte() -> void:
-	var bytes: PackedByteArray = FileAccess.get_file_as_bytes(SaveFixtures.V2_PETS)
+func test_the_pets_save_written_again_keeps_its_tamed_boars() -> void:
+	var state: WorldSave = SaveCodec.decode(FileAccess.get_file_as_bytes(SaveFixtures.V2_PETS))
 
-	assert_bool(SaveCodec.encode(SaveCodec.decode(bytes)) == bytes).is_true()
+	var again: WorldSave = SaveCodec.decode(SaveCodec.encode(state))
+
+	assert_array(Array(again.pet_forms)).is_equal(Array(state.pet_forms))
+	assert_array(Array(again.pet_feet)).is_equal(Array(state.pet_feet))
+
+
+func test_journeys_not_won_have_no_gem_to_come() -> void:
+	for path: String in [SaveFixtures.V2_JOURNEY, SaveFixtures.V2_HUNGRY, SaveFixtures.V2_PETS]:
+		var state: WorldSave = SaveCodec.decode(FileAccess.get_file_as_bytes(path))
+
+		assert_int(state.gifts_pending).is_equal(0)
+
+
+func test_version_2_victory_save_keeps_the_gems_to_come() -> void:
+	var bytes: PackedByteArray = FileAccess.get_file_as_bytes(SaveFixtures.V2_VICTORY)
+	var state: WorldSave = SaveCodec.decode(bytes)
+
+	assert_bool(state.bearer_defeated).is_true()
+	assert_int(state.gifts_pending).is_equal(0b1000001)
+	assert_int(state.pet_forms.size()).is_equal(2)
+	assert_str(SaveFixtures.sha256(state.blocks)).is_equal(SaveFixtures.WORLD_SHA256)
+	assert_bool(SaveCodec.encode(state) == bytes).is_true()

@@ -33,10 +33,10 @@ func test_blocks_and_tools_are_items() -> void:
 func test_the_items_of_the_5d_keep_their_ids() -> void:
 	var ids: Array[int] = [
 		BlockTable.TORCH, BlockTable.TORCH_NORTH, BlockTable.TORCH_EAST, BlockTable.TORCH_SOUTH,
-		BlockTable.TORCH_WEST, BlockTable.FENCE, ItemTable.BOWL, ItemTable.APPLE_SOUP,
+		BlockTable.TORCH_WEST, BlockTable.FENCE, BlockTable.BORDER_GEM_BLOCK, ItemTable.BOWL, ItemTable.APPLE_SOUP,
 	]
 
-	assert_array(ids).is_equal([18, 19, 20, 21, 22, 23, 269, 270] as Array[int])
+	assert_array(ids).is_equal([18, 19, 20, 21, 22, 23, 24, 269, 270] as Array[int])
 
 
 func test_every_torch_gives_back_a_torch_at_once_and_a_fence_like_planks() -> void:
@@ -175,3 +175,16 @@ func test_one_leaf_roll_in_eight_gives_an_apple() -> void:
 
 	assert_int(ItemTable.APPLE_ONE_IN).is_equal(8)
 	assert_int(apples).is_equal(1)
+
+
+func test_each_gem_becomes_its_block_and_comes_back_from_it() -> void:
+	for gem: int in range(ItemTable.RUBY, ItemTable.AMETHYST + 1):
+		var block: int = ItemTable.gem_block(gem)
+		assert_int(block).is_equal(BlockTable.GEM_RUBY + gem - ItemTable.RUBY)
+		assert_int(ItemTable.drop_of(block)).is_equal(gem)
+	assert_int(ItemTable.gem_block(ItemTable.BORDER_GEM)).is_equal(BlockTable.BORDER_GEM_BLOCK)
+	assert_int(ItemTable.drop_of(BlockTable.BORDER_GEM_BLOCK)).is_equal(ItemTable.BORDER_GEM)
+	assert_float(ItemTable.break_seconds(BlockTable.BORDER_GEM_BLOCK, ItemTable.NONE)).is_equal(ItemTable.GEM_BLOCK_SECONDS)
+	assert_str(ItemTable.display_name(BlockTable.BORDER_GEM_BLOCK)).is_equal("Blocco della Gemma del Confine")
+	assert_int(ItemTable.gem_block(BlockTable.STONE)).is_equal(ItemTable.NONE)
+	assert_int(BlockRegistry.tile_side[BlockTable.BORDER_GEM_BLOCK]).is_equal(39)
