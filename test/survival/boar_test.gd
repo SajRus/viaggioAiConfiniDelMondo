@@ -149,3 +149,39 @@ func test_a_tamed_boar_fights_its_enemy_to_the_end() -> void:
 	# Ten points of health, two damage a blow, a blow every 1.5 s.
 	assert_bool(is_instance_valid(wild)).is_false()
 	assert_int(_boar.brain.health).is_equal(BoarBrain.DAY_HEALTH)
+
+
+func test_boars_in_the_same_place_do_not_fly_apart() -> void:
+	_prey.global_position = Vector3(8.5, GROUND, 4.5)
+	var pets: Array[Boar] = []
+	for _pet: int in 4:
+		var pet: Boar = auto_free(Boar.new())
+		pet.setup(_world.data, START, _prey, BoarBrain.Form.DAY)
+		pet.tame()
+		add_child(pet)
+		pets.append(pet)
+	# Far enough from the prey to stand still: only the physics could move them.
+	_prey.global_position = START + Vector3(0.0, 0.0, -3.5)
+
+	await _run_ticks(30)
+
+	for pet: Boar in pets:
+		assert_float(Vector2(pet.feet().x - START.x, pet.feet().z - START.z).length()).is_less(0.1)
+		assert_float(pet.feet().y).is_equal_approx(GROUND, 0.02)
+
+
+func test_a_boar_inside_the_player_does_not_push_them() -> void:
+	var scene: PackedScene = load("res://src/player/player.tscn")
+	var player: Player = auto_free(scene.instantiate())
+	add_child(player)
+	player.global_position = START
+	_bring_out(START + Vector3(0.0, 0.0, -20.0))
+	_boar.tame()
+	for _tick: int in 10:
+		await get_tree().physics_frame
+	var settled: Vector3 = player.global_position
+
+	_boar.teleport(settled + Vector3(0.2, 0.0, 0.0))
+	await _run_ticks(30)
+
+	assert_vector(player.global_position).is_equal_approx(settled, Vector3.ONE * 0.02)

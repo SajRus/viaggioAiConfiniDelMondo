@@ -195,3 +195,16 @@ func test_a_wild_boar_defeated_by_a_tamed_one_leaves_its_meat() -> void:
 		wild.take_hit(BoarBrain.damage_of(pet.brain.form))
 
 	assert_int(_inventory.count_of(ItemTable.BOAR_MEAT)).is_equal(1)
+
+
+func test_tamed_boars_coming_back_take_different_places() -> void:
+	var far: Vector3 = CENTER + Vector3(0.0, 0.0, 40.0)
+	var pets: Array[Boar] = []
+	for pet: int in BoarSpawner.MAX_PETS:
+		pets.append(_spawner.restore_pet(far, BoarBrain.Form.DAY))
+
+	_wait(0.0)
+
+	for pet: int in pets.size():
+		for other: int in range(pet + 1, pets.size()):
+			assert_float(pets[pet].feet().distance_to(pets[other].feet())).is_greater(1.0)
