@@ -3,10 +3,12 @@ extends Node
 ## Frame times during the fights of the 5b and the 5c, at 1080p: 30 s with the
 ## dragon over its arena, 30 s with the world-bearer chasing the player near the
 ## altar, then 30 s with eight wild boars charging the player in the middle of
-## the world. The player stands still and never dies; the camera follows the
-## boss, or the nearest boar.
+## the world. Last, for the 5d, 30 s of night in a camp: torches and a pen of
+## fences around the player, with four tamed boars. The player stands still and
+## never dies; the camera follows the boss, the nearest boar, or turns round
+## the camp.
 
-enum Fight { DRAGON, GIANT, BOARS, DONE }
+enum Fight { DRAGON, GIANT, BOARS, CAMP, DONE }
 
 const GAME_SCENE: String = "res://src/game.tscn"
 const NO_VSYNC_ARGUMENT: String = "--no-vsync"
@@ -20,6 +22,18 @@ const BOSS_MIDDLE_HEIGHT: float = 1.5
 ## The boars come out on a ring this wide around the player: close enough to charge.
 const BOAR_RING_RADIUS: float = 10.0
 const BOAR_MIDDLE_HEIGHT: float = 0.5
+## The camp: torches on a ring, more than the 16 that are lit, a square pen of
+## fences inside it, and the tamed boars in the pen.
+const CAMP_TORCHES: int = 24
+const CAMP_TORCH_RADIUS: float = 9.0
+const CAMP_PEN_HALF: int = 5
+const CAMP_PET_OFFSETS: PackedVector3Array = [
+	Vector3(2.0, 0.0, 2.0), Vector3(-2.0, 0.0, 2.0), Vector3(2.0, 0.0, -2.0), Vector3(-2.0, 0.0, -2.0),
+]
+## Deep in the night of the day cycle.
+const CAMP_NIGHT_SECONDS: float = 900.0
+## The camera turns round the camp once in the measure, from this high.
+const CAMP_ORBIT_HEIGHT: float = 1.5
 const USEC_PER_SECOND: float = 1000000.0
 const USEC_PER_MILLISECOND: float = 1000.0
 # With vsync a frame lasting one and a half periods has missed a refresh.
@@ -33,6 +47,9 @@ var _camera: Camera3D
 var _arena: DragonArena
 var _spawner: BearerSpawner
 var _boars: BoarSpawner
+var _day_night: DayNight
+var _torches: TorchLights
+var _camp: Vector3
 var _fight: Fight = Fight.DRAGON
 var _running: bool = false
 var _warmup_left: int = WARMUP_FRAMES
@@ -66,6 +83,8 @@ func _ready() -> void:
 	_arena = _game.get_node("DragonArena")
 	_spawner = _game.get_node("BearerSpawner")
 	_boars = _game.get_node("BoarSpawner")
+	_day_night = _game.get_node("DayNight")
+	_torches = _game.get_node("TorchLights")
 	_world.loaded.connect(_on_world_loaded)
 
 
@@ -108,6 +127,9 @@ func _aim_at_boss() -> bool:
 		target = _spawner.bearer.feet() + Vector3.UP * BOSS_MIDDLE_HEIGHT
 	elif _fight == Fight.BOARS and not _boars.boars.is_empty():
 		target = _nearest_boar() + Vector3.UP * BOAR_MIDDLE_HEIGHT
+	elif _fight == Fight.CAMP:
+		var turn: float = TAU * (Time.get_ticks_usec() - _start_usec) / FIGHT_USEC
+		target = _camp + Vector3(cos(turn), 0.0, sin(turn)) * CAMP_TORCH_RADIUS + Vector3.UP * CAMP_ORBIT_HEIGHT
 	else:
 		return false
 	var eye: Vector3 = _camera.global_position
@@ -135,6 +157,8 @@ func _finish_fight() -> void:
 			_report("Portatore di mondi")
 		Fight.BOARS:
 			_report("Cinghiali")
+		Fight.CAMP:
+			_report("Accampamento di notte")
 	_frames = PackedInt64Array()
 	_boss_frames = 0
 	_warmup_left = WARMUP_FRAMES
@@ -144,6 +168,9 @@ func _finish_fight() -> void:
 	elif _fight == Fight.GIANT:
 		_fight = Fight.BOARS
 		_start_boars()
+	elif _fight == Fight.BOARS:
+		_fight = Fight.CAMP
+		_start_camp()
 	else:
 		_fight = Fight.DONE
 		_running = false
@@ -178,6 +205,34 @@ func _start_boars() -> void:
 		_boars.spawn_at(feet, BoarBrain.Form.NIGHT if index % 2 == 1 else BoarBrain.Form.DAY)
 
 
+## Takes the wild boars away and makes a camp round the middle of the world at
+## night: a ring of torches, a pen of fences and four tamed boars in it.
+func _start_camp() -> void:
+	_boars.calm()
+	_day_night.cycle.seconds = CAMP_NIGHT_SECONDS
+	_camp = _world.spawn_point()
+	var manager: ChunkManager = _world.manager
+	for index: int in CAMP_TORCHES:
+		var angle: float = TAU * index / CAMP_TORCHES
+		var x: int = floori(_camp.x + cos(angle) * CAMP_TORCH_RADIUS)
+		var z: int = floori(_camp.z + sin(angle) * CAMP_TORCH_RADIUS)
+		manager.set_block(x, _world.data.surface_height(x, z) + 1, z, BlockTable.TORCH)
+	var middle: Vector3i = Vector3i(_camp.floor())
+	for dz: int in range(-CAMP_PEN_HALF, CAMP_PEN_HALF + 1):
+		for dx: int in range(-CAMP_PEN_HALF, CAMP_PEN_HALF + 1):
+			if maxi(absi(dx), absi(dz)) != CAMP_PEN_HALF:
+				continue
+			var x: int = middle.x + dx
+			var z: int = middle.z + dz
+			manager.set_block(x, _world.data.surface_height(x, z) + 1, z, BlockTable.FENCE)
+	manager.flush()
+	_player.teleport(_camp)
+	for offset: Vector3 in CAMP_PET_OFFSETS:
+		var cell: Vector3 = _camp + offset
+		var feet: Vector3 = Vector3(cell.x, _world.data.surface_height(floori(cell.x), floori(cell.z)) + 1.0, cell.z)
+		_boars.restore_pet(feet, BoarBrain.Form.NIGHT if offset.x > 0.0 else BoarBrain.Form.DAY)
+
+
 func _report(fight_name: String) -> void:
 	var frames: PackedInt64Array = _frames.duplicate()
 	frames.sort()
@@ -197,6 +252,10 @@ func _report(fight_name: String) -> void:
 		fight_name, Engine.get_version_info()["string"], OS.is_debug_build(), render_size,
 		get_window().size, DisplayServer.window_get_vsync_mode() != DisplayServer.VSYNC_DISABLED,
 	])
+	if _fight == Fight.CAMP:
+		print("Accampamento: %d torce, %d accese, %d cinghiali addomesticati" % [
+			_torches.flames.size(), _torches.lit_count(), _boars.pets.size(),
+		])
 	print("%s: %d frame, %d con il boss in campo | FPS medio %.1f | mediana %.2f ms | 1%% peggiore %.2f ms | massimo %.2f ms | frame saltati: %d" % [
 		fight_name, count, _boss_frames, average_fps, median_ms, worst_one_percent_ms, worst_ms, missed,
 	])
