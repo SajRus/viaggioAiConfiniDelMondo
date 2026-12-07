@@ -2,7 +2,7 @@
 
 Versione del 1° dicembre 2026 · fonte di verità del progetto
 
-L'MVP ha chiuso il gate 4 il 15 novembre 2026 e la sottofase 5a il gate 5a il 21 novembre 2026. La sottofase 5b, il viaggio verso il finale, ha chiuso il gate 5b il 30 novembre 2026. La sottofase 5c, fame, notte e nemici, ha superato il gate di analisi il 1° dicembre 2026 ed è in sviluppo.
+L'MVP ha chiuso il gate 4 il 15 novembre 2026 e la sottofase 5a il gate 5a il 21 novembre 2026. La sottofase 5b, il viaggio verso il finale, ha chiuso il gate 5b il 30 novembre 2026. La sottofase 5c, fame, notte e nemici, ha superato il gate di analisi il 1° dicembre 2026 e ha chiuso il gate 5c il 3 dicembre 2026. La sottofase 5d, costruire e addomesticare, ha chiuso il gate 5d il 7 dicembre 2026.
 
 ## Visione e scope
 
@@ -496,6 +496,8 @@ Non serve un PoC: nessuno dei rischi tecnici è nuovo, e il ciclo giorno/notte c
 - Playtest sul Mac: una partita di almeno un giorno completo, 20 minuti, in sopravvivenza, mangiando e combattendo i cinghiali di giorno e di notte.
 - Gate 5c: RF-11, RF-27 e RF-28 completi, test verdi, playtest superato.
 
+**Gate 5c approvato da Sajmir il 3 dicembre 2026.** RF-11, RF-27 e RF-28 sono completi, con 430 test verdi. Con 8 cinghiali in campo un frame mediano costa 5,4 ms a 1080p. Il playtest e le misure sono in [validazione.md](validazione.md).
+
 ### Decisioni di Sajmir
 
 - [x] Il nemico è il cinghiale selvatico, in due forme: diurna con 10 punti salute e 2 danni, notturna con 30 punti salute e 3 danni
@@ -620,6 +622,8 @@ Misure in finestra a 1080p: un chunk coperto di staccionate si ricostruisce in 8
 - Misura delle prestazioni con 16 torce accese e 4 cinghiali addomesticati: 60 FPS a 1080p.
 - Playtest sul Mac: costruire una casa di mattoni con torce, passarci una notte, addomesticare un cinghiale e recintarlo, salvare e ricaricare; vincere e piazzare le 7 gemme.
 - Gate di analisi della 5d, poi gate del PoC 7, poi gate 5d: RF-33–37 completi, test verdi, playtest superato.
+
+**Gate 5d approvato da Sajmir il 7 dicembre 2026.** RF-33, RF-34, RF-35, RF-36 e RF-37 sono completi, con 504 test verdi. Di notte, con 16 torce accese e 4 cinghiali addomesticati, un frame mediano costa 11,2 ms a 1080p. Il playtest e le misure sono in [validazione.md](validazione.md).
 
 ### Decisioni di Sajmir
 
