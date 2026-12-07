@@ -9,6 +9,8 @@ const HALF_WIDTH: float = 0.3
 const HEIGHT: float = 1.8
 const LOOK_SPEED: float = 0.003
 const MAX_PITCH: float = 1.5
+## Standing on a block or against a wall touches it: only a deeper overlap counts.
+const FIT_TOLERANCE: float = 0.05
 ## Horizontal push lost every second after a blow.
 const PUSH_DECAY: float = 18.0
 
@@ -33,6 +35,12 @@ var _lift: float = 0.0
 static func box_at(feet: Vector3, tolerance: float) -> AABB:
 	var corner: Vector3 = feet - Vector3(HALF_WIDTH, 0.0, HALF_WIDTH)
 	return AABB(corner, Vector3(HALF_WIDTH * 2.0, HEIGHT, HALF_WIDTH * 2.0)).grow(-tolerance)
+
+
+## True when a player can stand at [param feet] in [param world]: not under the
+## world and not inside a block that bodies bump into.
+static func fits_at(world: WorldData, feet: Vector3) -> bool:
+	return feet.y >= 0.0 and GiantPlanner.solid_cells(world, box_at(feet, FIT_TOLERANCE)).is_empty()
 
 
 func _physics_process(delta: float) -> void:
