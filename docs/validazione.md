@@ -227,7 +227,7 @@ Sul Mac, con il gioco avviato dal progetto e un mondo in sopravvivenza, per alme
 
 ## Playtest della sottofase 5d
 
-Il gate 5d attende l'approvazione di Sajmir.
+**Gate 5d approvato da Sajmir il 7 dicembre 2026.**
 
 Sul Mac, con il gioco avviato dal progetto e un mondo in sopravvivenza. Sajmir ha riportato il 7 dicembre 2026 che funziona tutto. Il playtest dei cinghiali addomesticati aveva trovato un bug: tornati tutti nello stesso punto dopo una caduta, venivano scagliati via e spingevano il giocatore sotto il mondo. È corretto dalla PR #34, con i cinghiali su un livello di collisione loro.
 
