@@ -147,3 +147,16 @@ func test_a_journey_won_before_the_5d_brings_the_gems_on_loading() -> void:
 	for gem: int in Altar.GEMS:
 		assert_int(inventory.count_of(gem)).is_equal(1)
 	assert_bool((_game.get_node("Player/Interaction") as BlockInteraction).gems_placeable).is_true()
+
+
+func test_a_player_saved_under_the_world_starts_again_from_the_start() -> void:
+	var state: WorldSave = WorldSave.new()
+	state.has_player_position = true
+	state.player_position = Vector3(130.5, 0.0, 126.5)
+	await _start(state)
+
+	var start: Vector3 = _world.spawn_point()
+	assert_float(Vector2(_player.global_position.x - start.x, _player.global_position.z - start.z).length()).is_less(0.01)
+	assert_float(_player.global_position.y).is_greater(start.y - 0.5)
+	assert_str((_game.get_node("Hud/Message") as Label).text).contains("dentro il terreno")
+

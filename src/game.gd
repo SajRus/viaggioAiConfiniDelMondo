@@ -122,7 +122,12 @@ func _on_world_loaded() -> void:
 		_bearer.setup(_world.data, _world.manager, _player)
 		_boars.setup(_world.data, _player, _day_night.cycle, inventory)
 		_restore_journey()
-	_player.teleport(_session.player_position if _session.has_player_position else _world.spawn_point())
+	var feet: Vector3 = _session.player_position if _session.has_player_position else _world.spawn_point()
+	if not Player.fits_at(_world.data, feet):
+		# Saved inside the ground or under the world: back to the start.
+		feet = _world.spawn_point()
+		show_message("Eri finito dentro il terreno: riparti dal punto di partenza")
+	_player.teleport(feet)
 	if is_survival():
 		for pet: int in _session.pet_forms.size():
 			_boars.restore_pet(_session.pet_feet[pet], _session.pet_forms[pet] as BoarBrain.Form)

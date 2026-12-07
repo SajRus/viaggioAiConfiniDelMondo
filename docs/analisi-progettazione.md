@@ -79,7 +79,7 @@ Richieste da Sajmir dopo il gate 5c. Valgono in sopravvivenza; torce e stacciona
 | --- | --- | --- |
 | RF-33 | Cinque ricette nuove: torcia, mattoni di pietra, ciotola, zuppa di mele, staccionata | Should |
 | RF-34 | Torce che si piazzano e illuminano intorno | Should |
-| RF-35 | Staccionate che si uniscono e non si scavalcano | Should |
+| RF-35 | Staccionate che si uniscono e che i cinghiali non scavalcano | Should |
 | RF-36 | Cinghiali addomesticati con la zuppa di mele, che seguono e difendono il giocatore | Could |
 | RF-37 | Alla vittoria il giocatore riceve le 7 gemme e le può piazzare come blocchi | Should |
 
@@ -183,7 +183,7 @@ Un salvataggio deve sopravvivere a ogni aggiornamento del gioco. Per questo il f
 - Formato binario: numero di versione u32 in testa, poi sezioni. Ogni sezione ha un'etichetta di 4 caratteri, la lunghezza in byte e il contenuto.
 - Versione 2, quella attuale:
   - sezione `WRLD`: seed, chunk per lato e i 4 MB di blocchi compressi con Zstandard, circa 108 KB (3–4 ms per comprimere, 2 ms per decomprimere);
-  - sezione `PLYR`: posizione del giocatore.
+  - sezione `PLYR`: posizione del giocatore. Se al caricamento quella posizione è sotto il mondo, con i piedi sotto y = 0, o il corpo del giocatore occupa un blocco che si urta, il giocatore riparte dal punto di partenza e un messaggio lo dice. Così un salvataggio fatto dopo essere finiti dentro il terreno, come con il bug dei cinghiali corretto nella PR #34, resta giocabile.
 - Una nuova sezione si aggiunge senza cambiare versione: chi legge salta le sezioni che non conosce, e una sezione mancante vale come valore di partenza. Cambiare il contenuto di una sezione esistente richiede una nuova versione.
 - Ogni versione nuova continua a leggere tutte le precedenti. Un file di versione vecchia si converte al primo caricamento: si copia accanto come `world.sav.v<N>.bak` e si riscrive subito nella versione attuale.
 - La versione 1 dell'MVP conteneva seed, posizione e solo i blocchi modificati. Si legge rigenerando la versione 1 del terreno, quella dell'MVP: un test ne fissa l'output.
