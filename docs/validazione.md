@@ -188,6 +188,23 @@ Apple M1, Metal, build di debug dell'editor, 1920 × 1080, alimentazione non con
 
 Con 8 cinghiali in campo un frame costa circa 5,4 ms, un terzo dei 16,7 ms di un frame a 60 FPS, e meno che con il portatore di mondi. Con il vsync la partita resta a 60 FPS: in 30 secondi saltano al massimo 3 frame, isolati, come nei combattimenti dei boss. Il criterio dei 60 FPS a 1080p è rispettato.
 
+## Prestazioni della 5d
+
+Dalla 5d `tools/qa/fight_perf.tscn` misura, dopo i cinghiali, altri 30 secondi di notte in un accampamento al centro del mondo. Ci sono 24 torce su un anello di 9 blocchi intorno al giocatore, con le 16 più vicine accese, un recinto quadrato di staccionate a 5 blocchi e 4 cinghiali addomesticati dentro il recinto, due per forma. La telecamera fa un giro intorno all'accampamento. Il comando è lo stesso; ogni esecuzione aggiunge quattro righe a `user://fight_perf_log.csv`.
+
+Criterio: 60 FPS a 1080p con 16 torce accese e 4 cinghiali addomesticati.
+
+Apple M1, Metal, build di debug dell'editor, disegno a 1920 × 1080 in una finestra di 2880 × 1800, senza vsync (`-- --no-vsync` in fondo al comando), 7 dicembre 2026. Il boss, i cinghiali o l'accampamento erano in campo in tutti i frame misurati.
+
+| Esecuzione | Fase | FPS medio | Mediana | 1% più lento | Massimo | Frame saltati |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1, senza vsync | Drago | 185,3 | 5,25 ms | 9,46 ms | 148,75 ms | 4 |
+| 1, senza vsync | Portatore di mondi | 120,2 | 8,31 ms | 10,90 ms | 24,79 ms | 0 |
+| 1, senza vsync | 8 cinghiali | 167,9 | 5,92 ms | 10,65 ms | 20,55 ms | 0 |
+| 1, senza vsync | Accampamento di notte | 89,3 | 11,20 ms | 14,59 ms | 22,30 ms | 0 |
+
+Nell'accampamento un frame costa circa 11 ms: anche l'1% più lento, 14,6 ms, resta sotto i 16,7 ms di un frame a 60 FPS. Rispetto agli 8 cinghiali selvatici costano circa 5 ms in più le 16 luci delle torce, come nel PoC 7, che ne aveva misurati 4. Il criterio dei 60 FPS a 1080p è rispettato. All'avvio macOS stampa una traccia della barra dei menu (`HIToolbox`, `SetMenuBarObscured`): non è un errore del gioco e non ferma la misura.
+
 ## Playtest della sottofase 5c
 
 Il gate 5c attende l'approvazione di Sajmir.
@@ -207,6 +224,19 @@ Sul Mac, con il gioco avviato dal progetto e un mondo in sopravvivenza, per alme
 | PoC 7: blocchi con forma e luci | Un chunk pieno di torce e staccionate si ricostruisce entro RNF-04 | Uno strato di staccionate unite: mediana 8,2 ms. 4 strati di file di staccionate e torce: 12,9 ms. 1.024 staccionate unite, 16 × 16 × 4: 18,7 ms, caso estremo accettato |
 | | Il mondo con 200 torce e 200 staccionate si genera entro RNF-03 | 2,20 s, contro 2,16 s senza forme |
 | | Con 16 luci a 1080p il frame resta sotto i 16,7 ms | Senza vsync mediana 10,5 ms e 95° percentile 12,1 ms; senza luci 6,4 ms. Con vsync, 60 FPS |
+
+## Playtest della sottofase 5d
+
+Il gate 5d attende l'approvazione di Sajmir.
+
+Sul Mac, con il gioco avviato dal progetto e un mondo in sopravvivenza. Sajmir ha riportato il 7 dicembre 2026 che funziona tutto. Il playtest dei cinghiali addomesticati aveva trovato un bug: tornati tutti nello stesso punto dopo una caduta, venivano scagliati via e spingevano il giocatore sotto il mondo. È corretto dalla PR #34, con i cinghiali su un livello di collisione loro.
+
+- [x] Le ricette nuove danno torce, mattoni di pietra, ciotola, zuppa di mele e staccionate (RF-33)
+- [x] Una casa di mattoni con le torce: le torce si piazzano in piedi e sulle pareti, illuminano di notte e tornano nell'inventario se si rompe il blocco che le regge (RF-34)
+- [x] Le staccionate si uniscono e un recinto tiene dentro un cinghiale (RF-35)
+- [x] La zuppa di mele addomestica un cinghiale, che segue il giocatore, lo difende dai selvatici e resta dopo il salvataggio (RF-36)
+- [x] Alla vittoria arrivano le 7 gemme, che si piazzano come blocchi e si rompono ridando la gemma (RF-37)
+- [x] Torce e staccionate nella hotbar creativa di 10 blocchi
 
 ## Export macOS
 
