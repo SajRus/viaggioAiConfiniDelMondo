@@ -41,7 +41,7 @@ L'MVP ha 6 requisiti Must, tutti al servizio di un solo ciclo di gioco: muoversi
 | RF-07 | Salvataggio e caricamento del mondo | Should |
 | RF-08 | Menu principale e menu di pausa: nuovo mondo, carica, esci | Should |
 | RF-09 | Alberi semplici generati sul terreno | Could, anticipato nella 5a: il crafting ha bisogno di legno |
-| RF-10 | Volo in modalità creativa | Could |
+| RF-10 | Volo in modalità creativa | Could, dopo la 5d: vedi "Volo in creativa" |
 | RF-11 | Ciclo giorno/notte visivo | Could, anticipato nella 5c: decide la forma dei cinghiali |
 
 ### Fase 2: sopravvivenza base
@@ -649,6 +649,22 @@ Misure in finestra a 1080p: un chunk coperto di staccionate si ricostruisce in 8
 - In alto a sinistra, in creativa e in sopravvivenza, una riga mostra la direzione in cui guarda il giocatore e la posizione dei suoi piedi, per esempio "Nord-est · 140, 31, 98".
 - La direzione è una delle 8 tra Nord, Nord-est, Est, Sud-est, Sud, Sud-ovest, Ovest e Nord-ovest. Il nord è −Z e l'est è +X, come per il terreno. Le coordinate sono x, y e z del blocco dei piedi.
 - Con le coordinate si trovano l'arena, sul bordo est a metà dell'asse nord-sud, e l'altare, sul bordo ovest.
+
+## Volo in creativa (RF-10)
+
+Richiesto da Sajmir dopo il gate 5d. **Gate di analisi del volo approvato da Sajmir il 7 dicembre 2026.** Solo in creativa: in sopravvivenza il tasto non fa nulla.
+
+- Il tasto F attiva il volo e, premuto di nuovo, lo spegne.
+- In volo non c'è gravità. WASD muove a 10 blocchi al secondo, il doppio del passo. Spazio sale e Maiuscole sinistro scende, a 6 blocchi al secondo; senza tasti si resta alla stessa quota.
+- La collisione resta: in volo i blocchi non si attraversano, e i bordi del mondo fermano come a piedi. In alto si sale fino ad avere i piedi a y = 80, 16 blocchi sopra il blocco più alto che si può piazzare.
+- Scendendo con Maiuscole e toccando terra, il volo finisce e si torna a camminare. Attivato da fermi a terra, il volo resta finché non si scende di nuovo a terra.
+- La bussola aggiunge "in volo" alla sua riga, per esempio "Nord-est · 140, 31, 98 · in volo".
+- Il volo non si salva: ricaricando si cammina. Un salvataggio fatto in aria fa cadere il giocatore, senza danno, perché in creativa non c'è danno.
+- Rompere e piazzare in volo funziona come a terra.
+
+Test: unit test della velocità in volo, della quota massima e della fine del volo toccando terra; test di integrazione: F in creativa vola e sale, in sopravvivenza no; la bussola. Playtest sul Mac. Non serve un PoC: il movimento e la collisione sono quelli del PoC 3.
+
+Gate di analisi del volo, poi gate del volo: RF-10 completo, test verdi, playtest superato.
 
 ## Piano SDLC
 
