@@ -4,6 +4,8 @@ extends CharacterBody3D
 ## Emitted when the player touches the ground, with the height fallen from the
 ## highest point reached since leaving it.
 signal landed(fall_height: float)
+## Creative flight (RF-10) started or ended.
+signal flight_changed(on: bool)
 
 const HALF_WIDTH: float = 0.3
 const HEIGHT: float = 1.8
@@ -20,6 +22,11 @@ const PUSH_DECAY: float = 18.0
 ## X moves along world or view right, Y moves forward.
 var wish_move: Vector2 = Vector2.ZERO
 var wish_jump: bool = false
+## In flight: sink instead of keeping the height.
+var wish_sink: bool = false
+## Creative only: F starts and ends the flight.
+var can_fly: bool = false
+var flying: bool = false
 var yaw: float = 0.0
 var pitch: float = 0.0
 
@@ -46,6 +53,9 @@ static func fits_at(world: WorldData, feet: Vector3) -> bool:
 func _physics_process(delta: float) -> void:
 	if human_controlled:
 		_read_keyboard()
+	if flying:
+		_fly()
+		return
 	velocity = PlayerMotion.next_velocity(velocity, _wish_direction(), is_on_floor(), wish_jump, delta)
 	if _lift > 0.0:
 		velocity.y = _lift
@@ -59,6 +69,9 @@ func _physics_process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not human_controlled:
 		return
+	var key: InputEventKey = event as InputEventKey
+	if key != null and key.pressed and not key.echo and key.physical_keycode == KEY_F:
+		set_flying(not flying)
 	var button: InputEventMouseButton = event as InputEventMouseButton
 	if button != null and button.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -68,6 +81,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		yaw -= motion.relative.x * LOOK_SPEED
 		pitch = clampf(pitch - motion.relative.y * LOOK_SPEED, -MAX_PITCH, MAX_PITCH)
 		_head.rotation = Vector3(pitch, yaw, 0.0)
+
+
+## Starts or ends the flight; it never starts without [member can_fly].
+func set_flying(on: bool) -> void:
+	if on == flying or (on and not can_fly):
+		return
+	flying = on
+	velocity = Vector3.ZERO
+	# The height of a fall is measured from where the flight ends.
+	_airborne = false
+	flight_changed.emit(flying)
 
 
 ## Knocks the player back: the horizontal part fades, the vertical part is a jump.
@@ -101,6 +125,18 @@ func _read_keyboard() -> void:
 		float(Input.is_physical_key_pressed(KEY_W)) - float(Input.is_physical_key_pressed(KEY_S))
 	)
 	wish_jump = Input.is_physical_key_pressed(KEY_SPACE)
+	wish_sink = Input.is_physical_key_pressed(KEY_SHIFT)
+
+
+## One physics step of flight. Sinking onto the ground ends it.
+func _fly() -> void:
+	var climb: int = int(wish_jump) - int(wish_sink)
+	velocity = PlayerMotion.fly_velocity(_wish_direction(), climb, global_position.y)
+	move_and_slide()
+	if global_position.y > PlayerMotion.FLY_CEILING:
+		global_position.y = PlayerMotion.FLY_CEILING
+	if climb < 0 and is_on_floor():
+		set_flying(false)
 
 
 func _wish_direction() -> Vector3:

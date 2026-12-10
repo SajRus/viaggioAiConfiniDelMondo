@@ -655,7 +655,7 @@ Misure in finestra a 1080p: un chunk coperto di staccionate si ricostruisce in 8
 Richiesto da Sajmir dopo il gate 5d. **Gate di analisi del volo approvato da Sajmir il 7 dicembre 2026.** Solo in creativa: in sopravvivenza il tasto non fa nulla.
 
 - Il tasto F attiva il volo e, premuto di nuovo, lo spegne.
-- In volo non c'è gravità. WASD muove a 10 blocchi al secondo, il doppio del passo. Spazio sale e Maiuscole sinistro scende, a 6 blocchi al secondo; senza tasti si resta alla stessa quota.
+- In volo non c'è gravità. WASD muove a 10 blocchi al secondo, il doppio del passo. Spazio sale e Maiuscole, sinistro o destro, scende, a 6 blocchi al secondo; senza tasti si resta alla stessa quota.
 - La collisione resta: in volo i blocchi non si attraversano, e i bordi del mondo fermano come a piedi. In alto si sale fino ad avere i piedi a y = 80, 16 blocchi sopra il blocco più alto che si può piazzare.
 - Scendendo con Maiuscole e toccando terra, il volo finisce e si torna a camminare. Attivato da fermi a terra, il volo resta finché non si scende di nuovo a terra.
 - La bussola aggiunge "in volo" alla sua riga, per esempio "Nord-est · 140, 31, 98 · in volo".

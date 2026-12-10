@@ -40,3 +40,8 @@ func test_the_heading_matches_the_direction_the_player_walks() -> void:
 func test_text_shows_the_block_of_the_feet() -> void:
 	assert_str(Compass.text(0.0, Vector3(140.7, 31.0, 98.2))).is_equal("Nord · 140, 31, 98")
 	assert_str(Compass.text(PI, Vector3(0.5, 12.99, 255.5))).is_equal("Sud · 0, 12, 255")
+
+
+func test_the_line_says_when_the_player_flies() -> void:
+	assert_str(Compass.text(0.0, Vector3(140.5, 31.0, 98.5), true)).is_equal("Nord · 140, 31, 98 · in volo")
+	assert_str(Compass.text(0.0, Vector3(140.5, 31.0, 98.5))).is_equal("Nord · 140, 31, 98")
