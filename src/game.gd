@@ -41,6 +41,7 @@ func _ready() -> void:
 	_session = SaveSystem.take_request()
 	if _session.survival:
 		_setup_survival()
+	_player.can_fly = not _session.survival
 	_hotbar_view.setup(_interaction.hotbar, inventory)
 	_world.loaded.connect(_on_world_loaded)
 	_pause.save_requested.connect(_on_save_requested)
@@ -62,7 +63,7 @@ func _process(delta: float) -> void:
 	if not _world.is_ready_to_play():
 		_loading.text = "Generazione del mondo... %d%%" % roundi(_world.load_progress() * 100.0)
 		return
-	_compass.text = Compass.text(_player.yaw, _player.global_position)
+	_compass.text = Compass.text(_player.yaw, _player.global_position, _player.flying)
 	_day_night.advance(delta)
 	_torches.update(_camera.global_position)
 	if inventory != null:

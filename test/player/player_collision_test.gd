@@ -266,3 +266,54 @@ func test_teleport_does_not_count_as_a_fall() -> void:
 
 	for height: float in falls:
 		assert_float(height).is_less(0.2)
+
+
+func test_a_flying_player_rises_holds_the_height_and_stops_at_walls() -> void:
+	_add_wall(12, 6)
+	await _build_and_spawn(Vector3(9.5, FLOOR_TOP + 0.1, 8.5))
+	_player.can_fly = true
+	_player.set_flying(true)
+	_player.wish_jump = true
+
+	await _run_ticks(30)
+	_player.wish_jump = false
+	var height: float = _player.global_position.y
+	_player.wish_move = Vector2.RIGHT
+	await _run_ticks(60)
+
+	assert_float(height).is_greater(FLOOR_TOP + 2.5)
+	assert_float(_player.global_position.y).is_equal_approx(height, 0.001)
+	assert_float(_player.global_position.x).is_between(11.5, 11.72)
+	assert_bool(_player.flying).is_true()
+	assert_bool(_entered_block).is_false()
+
+
+func test_sinking_onto_the_ground_ends_the_flight() -> void:
+	await _build_and_spawn(Vector3(8.5, FLOOR_TOP + 3.0, 8.5))
+	_player.can_fly = true
+	_player.set_flying(true)
+	_player.wish_sink = true
+
+	await _run_ticks(60)
+
+	assert_bool(_player.flying).is_false()
+	assert_float(_player.global_position.y).is_equal_approx(FLOOR_TOP, 0.02)
+
+
+func test_flight_started_on_the_ground_lasts() -> void:
+	await _build_and_spawn(Vector3(8.5, FLOOR_TOP + 0.1, 8.5))
+	await _run_ticks(30)
+	_player.can_fly = true
+	_player.set_flying(true)
+
+	await _run_ticks(30)
+
+	assert_bool(_player.flying).is_true()
+
+
+func test_without_permission_there_is_no_flight() -> void:
+	await _build_and_spawn(Vector3(8.5, FLOOR_TOP + 0.1, 8.5))
+
+	_player.set_flying(true)
+
+	assert_bool(_player.flying).is_false()

@@ -367,3 +367,10 @@ func test_the_apple_soup_tames_a_boar_that_is_saved_and_stays_after_a_death() ->
 	var saved: WorldSave = SaveSystem.read()
 	assert_array(Array(saved.pet_forms)).is_equal([BoarBrain.Form.NIGHT])
 	assert_vector(saved.pet_feet[0]).is_equal_approx(boar.feet(), Vector3.ONE * 0.001)
+
+
+func test_there_is_no_flight_in_survival() -> void:
+	_player.set_flying(true)
+
+	assert_bool(_player.can_fly).is_false()
+	assert_bool(_player.flying).is_false()

@@ -76,6 +76,23 @@ func test_the_compass_shows_heading_and_position() -> void:
 	assert_int(compass.mouse_filter).is_equal(Control.MOUSE_FILTER_IGNORE)
 
 
+func test_f_starts_the_flight_in_creative_and_the_compass_says_so() -> void:
+	var compass: Label = _runner.scene().get_node("Hud/Compass")
+	var key: InputEventKey = InputEventKey.new()
+	key.physical_keycode = KEY_F
+	key.pressed = true
+
+	_player.call("_unhandled_input", key)
+	# The compass is rewritten in the game's next frame, whichever runs first.
+	await get_tree().process_frame
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	assert_bool(_player.can_fly).is_true()
+	assert_bool(_player.flying).is_true()
+	assert_str(compass.text).ends_with(" · in volo")
+
+
 func test_the_day_moves_on_while_playing_and_is_saved() -> void:
 	var day_night: DayNight = _runner.scene().get_node("DayNight")
 	var start: float = day_night.cycle.seconds

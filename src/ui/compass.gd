@@ -15,7 +15,9 @@ static func heading(yaw: float) -> String:
 	return HEADINGS[roundi(clockwise / TAU * HEADINGS.size()) % HEADINGS.size()]
 
 
-## "Nord-est · 140, 31, 98": the heading and the block of the feet.
-static func text(yaw: float, feet: Vector3) -> String:
+## "Nord-est · 140, 31, 98": the heading and the block of the feet, then
+## "· in volo" while [param flying].
+static func text(yaw: float, feet: Vector3, flying: bool = false) -> String:
 	var cell: Vector3i = Vector3i(feet.floor())
-	return "%s · %d, %d, %d" % [heading(yaw), cell.x, cell.y, cell.z]
+	var line: String = "%s · %d, %d, %d" % [heading(yaw), cell.x, cell.y, cell.z]
+	return line + " · in volo" if flying else line
