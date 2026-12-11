@@ -2,7 +2,7 @@
 
 Versione del 1° dicembre 2026 · fonte di verità del progetto
 
-L'MVP ha chiuso il gate 4 il 15 novembre 2026 e la sottofase 5a il gate 5a il 21 novembre 2026. La sottofase 5b, il viaggio verso il finale, ha chiuso il gate 5b il 30 novembre 2026. La sottofase 5c, fame, notte e nemici, ha superato il gate di analisi il 1° dicembre 2026 e ha chiuso il gate 5c il 3 dicembre 2026. La sottofase 5d, costruire e addomesticare, ha chiuso il gate 5d il 7 dicembre 2026.
+L'MVP ha chiuso il gate 4 il 15 novembre 2026 e la sottofase 5a il gate 5a il 21 novembre 2026. La sottofase 5b, il viaggio verso il finale, ha chiuso il gate 5b il 30 novembre 2026. La sottofase 5c, fame, notte e nemici, ha superato il gate di analisi il 1° dicembre 2026 e ha chiuso il gate 5c il 3 dicembre 2026. La sottofase 5d, costruire e addomesticare, ha chiuso il gate 5d il 7 dicembre 2026. Il volo in creativa (RF-10) ha chiuso il suo gate l'11 dicembre 2026.
 
 ## Visione e scope
 
@@ -665,6 +665,8 @@ Richiesto da Sajmir dopo il gate 5d. **Gate di analisi del volo approvato da Saj
 Test: unit test della velocità in volo, della quota massima e della fine del volo toccando terra; test di integrazione: F in creativa vola e sale, in sopravvivenza no; la bussola. Playtest sul Mac. Non serve un PoC: il movimento e la collisione sono quelli del PoC 3.
 
 Gate di analisi del volo, poi gate del volo: RF-10 completo, test verdi, playtest superato.
+
+**Gate del volo approvato da Sajmir l'11 dicembre 2026.** RF-10 è completo, con 515 test verdi e il playtest sul Mac superato.
 
 ## Piano SDLC
 
