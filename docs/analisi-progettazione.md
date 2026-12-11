@@ -83,6 +83,18 @@ Richieste da Sajmir dopo il gate 5c. Valgono in sopravvivenza; torce e stacciona
 | RF-36 | Cinghiali addomesticati con la zuppa di mele, che seguono e difendono il giocatore | Could |
 | RF-37 | Alla vittoria il giocatore riceve le 7 gemme e le può piazzare come blocchi | Should |
 
+### Sottofase 5e: l'acqua
+
+Richieste da Sajmir dopo il gate del volo. Vedi "Progettazione della sottofase 5e".
+
+| ID | Requisito | Priorità |
+| --- | --- | --- |
+| RF-38 | Blocco d'acqua fermo e semitrasparente | Should |
+| RF-39 | Laghi generati nelle valli dei mondi nuovi | Should |
+| RF-40 | Secchio: si fabbrica, raccoglie l'acqua e la versa | Should |
+| RF-41 | Nuotare nell'acqua | Should |
+| RF-42 | Barra d'aria e annegamento, in sopravvivenza | Could |
+
 ## Requisiti non funzionali
 
 Il gioco deve girare a 60 FPS sul Mac di sviluppo. Senza build web cade il vincolo del renderer Compatibility: si parte con il renderer predefinito (Forward+) e lo si conferma nel PoC 2. I target sotto sono ipotesi di progetto: i PoC li confermano o li correggono.
@@ -636,6 +648,100 @@ Misure in finestra a 1080p: un chunk coperto di staccionate si ricostruisce in 8
 - [x] Torce e staccionate anche in creativa: la hotbar creativa passa a 10 blocchi
 - [x] Il giocatore può scavalcare le staccionate con un salto; i cinghiali no
 
+## Progettazione della sottofase 5e: l'acqua
+
+La 5e porta l'acqua nel mondo: laghi nelle valli dei mondi nuovi, un secchio per spostarla e il nuoto. **Gate di analisi della 5e approvato da Sajmir l'11 dicembre 2026**, con le proposte dell'analisi.
+
+### Il blocco d'acqua (RF-38)
+
+- Blocco 25. L'acqua è ferma: non scorre e non si spande. Un lago scavato di lato non si svuota, e un blocco rotto accanto all'acqua lascia un buco asciutto.
+- È semitrasparente, azzurra: attraverso si vede il fondo. Ha una casella propria dell'atlante e un materiale suo, con trasparenza vera, diverso da quello di vetro e foglie, che sono pieni o vuoti pixel per pixel.
+- Tra due blocchi d'acqua non c'è faccia. Un blocco pieno nasconde la faccia dell'acqua che tocca; l'acqua non nasconde le facce dei blocchi accanto, così il fondo del lago si vede.
+- Non si urta: il giocatore, i cinghiali e il portatore di mondi ci entrano. Il mirino la attraversa, così si rompe e si piazza sul fondo come all'asciutto; solo il secchio vuoto la prende di mira.
+- Un blocco piazzato in una cella d'acqua la sostituisce. Una torcia non si piazza nell'acqua.
+- Con la testa sott'acqua la vista si tinge d'azzurro.
+
+### Laghi (RF-39)
+
+- Nei mondi nuovi ogni cella d'aria fino al livello dell'acqua, sopra il terreno, è acqua. Il livello dell'acqua è y = 24, l'altezza sotto la quale il terreno è già di sabbia: i laghi hanno il fondo e la riva di sabbia.
+- Santuari, arena e altare restano asciutti: le loro colonne non hanno acqua, e un lago accanto si ferma al loro bordo come un muro d'acqua.
+- Il punto di partenza è sulla terraferma: se la colonna centrale è un lago, si parte dalla colonna asciutta più vicina.
+- I cinghiali compaiono solo sull'erba, quindi mai nell'acqua.
+- Il terreno passa alla versione 4. I mondi salvati non cambiano, perché il salvataggio contiene tutti i blocchi; i test fissano l'output della versione 4 come delle precedenti.
+
+### Secchio (RF-40)
+
+| Ricetta | Ingredienti | Risultato |
+| --- | --- | --- |
+| Secchio | 3 assi | 1 secchio vuoto |
+
+- Il secchio vuoto (oggetto 271) e il secchio d'acqua (oggetto 272) non si impilano.
+- Il clic destro con il secchio vuoto su un blocco d'acqua entro la portata lo raccoglie: la cella diventa aria e il secchio si riempie. Il clic destro con il secchio d'acqua su una faccia versa l'acqua nella cella accanto, se è aria, e il secchio torna vuoto.
+- In creativa l'acqua è un blocco della hotbar: l'undicesima casella, dopo la staccionata, scelta con la rotella perché i tasti arrivano a 0.
+
+### Nuotare (RF-41)
+
+- Il giocatore è nell'acqua quando il suo corpo tocca un blocco d'acqua. Nell'acqua si muove a 3 blocchi al secondo invece di 5, affonda piano a 2 blocchi al secondo, e con Spazio risale a 4 blocchi al secondo. Fuori dall'acqua con Spazio premuto, al bordo, salta sulla riva.
+- Cadere nell'acqua non fa danno: la caduta si misura dal punto in cui si esce dall'acqua.
+- In volo, in creativa, l'acqua non cambia nulla.
+- I cinghiali e il portatore di mondi non nuotano, camminano sul fondo e non annegano.
+
+### Aria (RF-42)
+
+Solo in sopravvivenza.
+
+- L'aria vale 10 punti. Con la testa sott'acqua cala di 1 punto al secondo; a zero si perdono 2 punti salute al secondo, fino alla morte, poi si rinasce come per una caduta. Fuori dall'acqua l'aria torna piena in 2 secondi.
+- Una barra d'aria compare sopra quelle di salute e fame solo quando l'aria non è piena.
+- L'aria non si salva: al caricamento è piena.
+
+### Meshing e salvataggio
+
+- L'acqua è una terza superficie della mesh del chunk, dopo quella opaca e quella trasparente, con il suo materiale. Le sue facce non entrano nella collisione, come quelle delle torce.
+- Nessuna sezione nuova del salvataggio: l'acqua è un blocco di `WRLD` e i secchi sono oggetti dell'inventario.
+
+### Texture
+
+Servono l'acqua (casella 40), il secchio vuoto (41) e il secchio d'acqua (42). Fino alle immagini di Sajmir si usano segnaposto.
+
+### Rischi e PoC della 5e
+
+| Rischio | Impatto | Mitigazione |
+| --- | --- | --- |
+| La trasparenza vera dell'acqua costa troppo a 1080p: grandi superfici d'acqua disegnate sopra il fondo | Alto | PoC 8 prima dello sviluppo |
+| I laghi moltiplicano le facce del fondo e rallentano il meshing e la generazione | Medio | PoC 8; il fondo è di sabbia e le facce tra acqua e acqua non esistono |
+| L'ordine di disegno della trasparenza mostra artefatti tra acqua, vetro e foglie | Medio | PoC 8 |
+| Il nuoto fa incastrare il giocatore sulla riva | Basso | Test di integrazione e playtest |
+
+**PoC 8: l'acqua.** Un progetto Godot separato, sul mondo di 16 × 16 chunk con i laghi:
+
+- il mondo con i laghi si genera entro RNF-03;
+- un chunk di lago si ricostruisce entro RNF-04;
+- guardando un lago grande a 1080p il frame resta sotto i 16,7 ms;
+- acqua, vetro e foglie insieme non mostrano artefatti visibili, verificato da Sajmir.
+
+Se il PoC fallisce cambia il design: per esempio un'acqua opaca, o laghi più piccoli.
+
+### Test e gate 5e
+
+- Unit test: facce dell'acqua e superficie propria, collisione senza acqua, generazione dei laghi deterministica e lontana dai santuari, punto di partenza asciutto, ricetta e uso del secchio, velocità nell'acqua, aria e annegamento.
+- Test di integrazione: raccogliere e versare con il secchio; nuotare e uscire sulla riva; annegare e rinascere; i mondi salvati prima della 5e non cambiano.
+- Misura delle prestazioni guardando un lago: 60 FPS a 1080p.
+- Playtest sul Mac: trovare un lago, nuotare, restare sott'acqua fino a perdere salute, raccogliere e versare l'acqua, salvare e ricaricare.
+- Gate di analisi della 5e, poi gate del PoC 8, poi gate 5e: RF-38–42 completi, test verdi, playtest superato.
+
+### Decisioni di Sajmir
+
+- [x] Laghi generati nei mondi nuovi; l'acqua si può anche piazzare
+- [x] L'acqua è ferma
+- [x] In sopravvivenza l'acqua si prende e si versa con un secchio
+- [x] Si nuota e si può annegare: barra d'aria in sopravvivenza
+- [x] Livello dell'acqua a y = 24, con fondo e riva di sabbia
+- [x] Secchio da 3 assi
+- [x] Acqua all'undicesima casella della hotbar creativa, scelta con la rotella
+- [x] Nell'acqua 3 blocchi al secondo, si affonda a 2 e si risale a 4
+- [x] Cinghiali e portatore di mondi camminano sul fondo e non annegano
+- [x] Aria di 10 secondi, poi 2 punti salute al secondo; torna piena in 2 secondi
+
 ## Comodità dopo la fase 2
 
 ### Finestra (RF-31)
@@ -682,6 +788,7 @@ Il lavoro procede in cinque fasi, l'ultima divisa in tre sottofasi, ognuna chius
 | 5b. Il viaggio | Analisi, PoC 5 e 6, sviluppo, QA di RF-22, 23, 24, 29 e 30 | Gate 5b: RF-22, 23, 24 e 29 completi, test verdi, viaggio completo nel playtest |
 | 5c. Fame, notte e nemici | Analisi, sviluppo, QA di RF-11, 27 e 28 | Gate di analisi approvato da Sajmir; gate 5c: RF-11, 27 e 28 completi, test verdi, playtest superato |
 | 5d. Costruire e addomesticare | Analisi, PoC 7, sviluppo, QA di RF-33–37 | Gate di analisi e gate del PoC 7 approvati da Sajmir; gate 5d: RF-33–37 completi, test verdi, playtest superato |
+| 5e. L'acqua | Analisi, PoC 8, sviluppo, QA di RF-38–42 | Gate di analisi e gate del PoC 8 approvati da Sajmir; gate 5e: RF-38–42 completi, test verdi, playtest superato |
 
 Se un gate non passa si torna alla fase precedente: un PoC fallito cambia il design, non si aggira dentro l'MVP.
 
