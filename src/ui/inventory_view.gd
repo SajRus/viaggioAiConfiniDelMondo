@@ -112,7 +112,7 @@ func _build() -> void:
 	var recipes_title: Label = Label.new()
 	recipes_title.text = "Ricette"
 	column.add_child(recipes_title)
-	# Two columns: eleven recipes in one would not fit a small window.
+	# Two columns: twelve recipes in one would not fit a small window.
 	var recipe_grid: GridContainer = GridContainer.new()
 	recipe_grid.columns = RECIPE_COLUMNS
 	column.add_child(recipe_grid)

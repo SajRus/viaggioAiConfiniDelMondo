@@ -276,3 +276,72 @@ func test_gems_are_placed_as_blocks_only_after_the_victory() -> void:
 	assert_bool(_interaction.place_target()).is_true()
 	assert_int(_world.get_block_world(above.x, above.y, above.z)).is_equal(BlockTable.BORDER_GEM_BLOCK)
 	assert_int(_interaction.inventory.count_of(ItemTable.BORDER_GEM)).is_equal(0)
+
+
+## Survival with [param item] in the first slot, looking down at the floor with
+## water on top of the block aimed at. Returns the water cell.
+func _water_on_the_floor(item: int) -> Vector3i:
+	_interaction.inventory = Inventory.new()
+	_interaction.inventory.add(item, 1)
+	await _look(-1.2)
+	_interaction.update_target()
+	var water: Vector3i = _interaction.target.block + Vector3i.UP
+	_world.set_block_world(water.x, water.y, water.z, BlockTable.WATER)
+	return water
+
+
+func test_the_empty_bucket_targets_the_water_and_takes_it() -> void:
+	var water: Vector3i = await _water_on_the_floor(ItemTable.EMPTY_BUCKET)
+	_interaction.update_target()
+
+	assert_vector(_interaction.target.block).is_equal(water)
+	assert_bool(_interaction.place_target()).is_true()
+
+	assert_int(_world.get_block_world(water.x, water.y, water.z)).is_equal(BlockTable.AIR)
+	assert_int(_interaction.inventory.items[0]).is_equal(ItemTable.WATER_BUCKET)
+	assert_int(_interaction.inventory.counts[0]).is_equal(1)
+
+
+func test_the_empty_bucket_does_not_break_the_water() -> void:
+	var water: Vector3i = await _water_on_the_floor(ItemTable.EMPTY_BUCKET)
+
+	assert_bool(_interaction.hold_break(ItemTable.HAND_STONE_SECONDS)).is_false()
+
+	assert_int(_world.get_block_world(water.x, water.y, water.z)).is_equal(BlockTable.WATER)
+	assert_int(_interaction.inventory.count_of(BlockTable.WATER)).is_equal(0)
+
+
+func test_the_empty_bucket_takes_nothing_from_a_dry_block() -> void:
+	_interaction.inventory = Inventory.new()
+	_interaction.inventory.add(ItemTable.EMPTY_BUCKET, 1)
+	await _look(-1.2)
+	_interaction.update_target()
+	var block: Vector3i = _interaction.target.block
+
+	assert_bool(_interaction.place_target()).is_false()
+
+	assert_int(_world.get_block_world(block.x, block.y, block.z)).is_equal(BlockTable.STONE)
+	assert_int(_interaction.inventory.items[0]).is_equal(ItemTable.EMPTY_BUCKET)
+
+
+func test_the_water_bucket_pours_on_the_face_and_empties() -> void:
+	_interaction.inventory = Inventory.new()
+	_interaction.inventory.add(ItemTable.WATER_BUCKET, 1)
+	await _look(-1.2)
+	_interaction.update_target()
+	var poured: Vector3i = _interaction.target.block + _interaction.target.normal
+
+	assert_bool(_interaction.place_target()).is_true()
+
+	assert_int(_world.get_block_world(poured.x, poured.y, poured.z)).is_equal(BlockTable.WATER)
+	assert_int(_interaction.inventory.items[0]).is_equal(ItemTable.EMPTY_BUCKET)
+
+
+func test_the_water_bucket_does_not_pour_into_water() -> void:
+	var water: Vector3i = await _water_on_the_floor(ItemTable.WATER_BUCKET)
+	_interaction.update_target()
+
+	assert_vector(_interaction.target.block).is_equal(water + Vector3i.DOWN)
+	assert_bool(_interaction.place_target()).is_false()
+
+	assert_int(_interaction.inventory.items[0]).is_equal(ItemTable.WATER_BUCKET)

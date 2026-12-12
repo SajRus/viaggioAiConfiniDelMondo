@@ -82,7 +82,8 @@ func update_target() -> void:
 	if _data == null:
 		return
 	target = VoxelRaycast.cast_ray(
-		_data, BlockRegistry, _camera.global_position, -_camera.global_basis.z, REACH
+		_data, BlockRegistry, _camera.global_position, -_camera.global_basis.z, REACH,
+		selected_item() == ItemTable.EMPTY_BUCKET,
 	)
 	_highlight.visible = target != null
 	if target != null:
@@ -136,6 +137,10 @@ func hold_break(delta: float) -> bool:
 		release_break()
 		return false
 	var block: int = _manager.get_block(target.block.x, target.block.y, target.block.z)
+	# Only the empty bucket targets water, and it takes water with a right click.
+	if BlockRegistry.liquid[block] != 0:
+		release_break()
+		return false
 	var needed: float = ItemTable.break_seconds(block, selected_item())
 	if not _progress.advance(target.block, delta, needed):
 		_show_crack()
@@ -161,8 +166,8 @@ func release_break() -> void:
 
 
 ## The right click: uses the altar, tames the aimed boar with the apple soup,
-## eats the selected food or places the selected block. True when it tamed,
-## ate or placed.
+## fills or empties the bucket, eats the selected food or places the selected
+## block. True when it tamed, used the bucket, ate or placed.
 func place_target() -> bool:
 	update_target()
 	if _manager == null:
@@ -174,6 +179,10 @@ func place_target() -> bool:
 	var item: int = selected_item()
 	if item == ItemTable.APPLE_SOUP:
 		return _feed_soup()
+	if item == ItemTable.EMPTY_BUCKET:
+		return _fill_bucket()
+	if item == ItemTable.WATER_BUCKET:
+		return _pour_bucket()
 	if gems_placeable and ItemTable.is_gem(item):
 		item = ItemTable.gem_block(item)
 	if hunger != null and ItemTable.is_food(item):
@@ -205,6 +214,31 @@ func _feed_soup() -> bool:
 		return false
 	inventory.take_one(hotbar.selected_index)
 	inventory.add(ItemTable.BOWL, 1)
+	return true
+
+
+## Takes up the targeted water: the cell becomes air.
+func _fill_bucket() -> bool:
+	if inventory == null or target == null:
+		return false
+	if BlockRegistry.liquid[_manager.get_block(target.block.x, target.block.y, target.block.z)] == 0:
+		return false
+	if not _manager.set_block(target.block.x, target.block.y, target.block.z, BlockTable.AIR):
+		return false
+	inventory.change_item(hotbar.selected_index, ItemTable.WATER_BUCKET)
+	return true
+
+
+## Pours the water into the air cell on the targeted face.
+func _pour_bucket() -> bool:
+	if inventory == null or target == null:
+		return false
+	var cell: Vector3i = target.block + target.normal
+	if _manager.get_block(cell.x, cell.y, cell.z) != BlockTable.AIR:
+		return false
+	if not BlockEditor.place_block(_manager, target, BlockTable.WATER, _player.global_position):
+		return false
+	inventory.change_item(hotbar.selected_index, ItemTable.EMPTY_BUCKET)
 	return true
 
 

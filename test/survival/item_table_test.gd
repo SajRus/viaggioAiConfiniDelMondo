@@ -27,7 +27,8 @@ func test_blocks_and_tools_are_items() -> void:
 	assert_bool(ItemTable.is_known_item(BlockTable.LAST_BLOCK + 1)).is_false()
 	assert_bool(ItemTable.is_known_item(ItemTable.BORDER_GEM)).is_true()
 	assert_bool(ItemTable.is_known_item(ItemTable.APPLE_SOUP)).is_true()
-	assert_bool(ItemTable.is_known_item(ItemTable.APPLE_SOUP + 1)).is_false()
+	assert_bool(ItemTable.is_known_item(ItemTable.WATER_BUCKET)).is_true()
+	assert_bool(ItemTable.is_known_item(ItemTable.WATER_BUCKET + 1)).is_false()
 
 
 func test_the_items_of_the_5d_keep_their_ids() -> void:
@@ -188,3 +189,22 @@ func test_each_gem_becomes_its_block_and_comes_back_from_it() -> void:
 	assert_str(ItemTable.display_name(BlockTable.BORDER_GEM_BLOCK)).is_equal("Blocco della Gemma del Confine")
 	assert_int(ItemTable.gem_block(BlockTable.STONE)).is_equal(ItemTable.NONE)
 	assert_int(BlockRegistry.tile_side[BlockTable.BORDER_GEM_BLOCK]).is_equal(39)
+
+
+func test_the_items_of_the_5e_keep_their_ids() -> void:
+	var ids: Array[int] = [BlockTable.WATER, ItemTable.EMPTY_BUCKET, ItemTable.WATER_BUCKET]
+
+	assert_array(ids).is_equal([25, 271, 272] as Array[int])
+
+
+func test_buckets_are_named_do_not_stack_and_have_their_icons() -> void:
+	assert_str(ItemTable.display_name(ItemTable.EMPTY_BUCKET)).is_equal("Secchio")
+	assert_str(ItemTable.display_name(ItemTable.WATER_BUCKET)).is_equal("Secchio d'acqua")
+	assert_str(ItemTable.display_name(BlockTable.WATER)).is_equal("Acqua")
+	for bucket: int in [ItemTable.EMPTY_BUCKET, ItemTable.WATER_BUCKET]:
+		assert_int(ItemTable.stack_limit(bucket)).is_equal(1)
+		assert_bool(ItemTable.is_block(bucket)).is_false()
+		assert_bool(ItemTable.is_tool_item(bucket)).is_false()
+	assert_int(ItemTable.icon_tile(ItemTable.EMPTY_BUCKET)).is_equal(41)
+	assert_int(ItemTable.icon_tile(ItemTable.WATER_BUCKET)).is_equal(42)
+	assert_int(ItemTable.icon_tile(BlockTable.WATER)).is_equal(40)
