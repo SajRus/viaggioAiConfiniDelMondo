@@ -721,6 +721,8 @@ Servono l'acqua (casella 40), il secchio vuoto (41) e il secchio d'acqua (42). F
 
 Se il PoC fallisce cambia il design: per esempio un'acqua opaca, o laghi più piccoli.
 
+**Gate del PoC 8 approvato da Sajmir il 12 dicembre 2026.** Il PoC non cambia il design; lo sviluppo riprende la sua soluzione: l'acqua ha un bit proprio nelle voci del meshing e una terza superficie della mesh, con un materiale a trasparenza vera e senza culling delle facce, e fuori dalla collisione; ogni superficie del chunk ha il suo materiale. Misure in finestra a 1080p: il mondo con i laghi è pronto in 1,82 s; un chunk di lago si ricostruisce in 5,3 ms di mediana; guardando un lago il frame mediano è di 6,5 ms, e sopra un mare di prova di 64 × 64 blocchi profondo fino a y = 40 di 8,8 ms. Sajmir non ha visto artefatti tra acqua, vetro e foglie.
+
 ### Test e gate 5e
 
 - Unit test: facce dell'acqua e superficie propria, collisione senza acqua, generazione dei laghi deterministica e lontana dai santuari, punto di partenza asciutto, ricetta e uso del secchio, velocità nell'acqua, aria e annegamento.
