@@ -24,6 +24,7 @@ var _message_left: float = 0.0
 @onready var _loading: Label = $Hud/Loading
 @onready var _message: Label = $Hud/Message
 @onready var _compass: Label = $Hud/Compass
+@onready var _underwater: ColorRect = $Hud/Underwater
 @onready var _pause: PauseMenu = $PauseLayer/Pause
 @onready var _inventory_view: InventoryView = $InventoryLayer/Inventory
 @onready var _death: DeathScreen = $DeathLayer/Death
@@ -64,6 +65,7 @@ func _process(delta: float) -> void:
 		_loading.text = "Generazione del mondo... %d%%" % roundi(_world.load_progress() * 100.0)
 		return
 	_compass.text = Compass.text(_player.yaw, _player.global_position, _player.flying)
+	_underwater.visible = _world.is_water_at(_camera.global_position)
 	_day_night.advance(delta)
 	_torches.update(_camera.global_position)
 	if inventory != null:

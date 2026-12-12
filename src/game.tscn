@@ -23,6 +23,13 @@ albedo_texture = ExtResource("4_atlas")
 roughness = 1.0
 texture_filter = 0
 
+[sub_resource type="StandardMaterial3D" id="Material_water"]
+transparency = 1
+cull_mode = 2
+albedo_texture = ExtResource("4_atlas")
+roughness = 0.3
+texture_filter = 0
+
 [sub_resource type="ProceduralSkyMaterial" id="Sky_material"]
 
 [sub_resource type="Sky" id="Sky_day"]
@@ -40,6 +47,7 @@ script = ExtResource("1_main")
 [node name="World" type="Node3D" parent="."]
 script = ExtResource("2_world")
 chunk_material = SubResource("Material_atlas")
+water_material = SubResource("Material_water")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.8, -0.36, 0.48, 0, 0.8, 0.6, -0.6, -0.48, 0.64, 0, 60, 0)
@@ -68,6 +76,16 @@ script = ExtResource("14_boars")
 script = ExtResource("15_torches")
 
 [node name="Hud" type="CanvasLayer" parent="."]
+
+[node name="Underwater" type="ColorRect" parent="Hud"]
+visible = false
+mouse_filter = 2
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.1, 0.35, 0.8, 0.35)
 
 [node name="Crosshair" type="ColorRect" parent="Hud"]
 mouse_filter = 2

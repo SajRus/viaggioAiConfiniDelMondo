@@ -135,3 +135,24 @@ func test_breaking_a_block_takes_the_torches_it_held() -> void:
 	assert_int(_world.get_block_world(8, 10, 7)).is_equal(BlockTable.AIR)
 	assert_int(_world.get_block_world(9, 10, 8)).is_equal(BlockTable.AIR)
 	assert_int(_world.get_block_world(7, 10, 8)).is_equal(BlockTable.TORCH_WEST)
+
+
+func test_a_block_placed_in_water_replaces_it() -> void:
+	_world.set_block_world(8, 11, 8, BlockTable.WATER)
+
+	assert_bool(BlockEditor.place_block(_manager, _hit_top(), BlockTable.PLANKS, FEET_FAR_AWAY)).is_true()
+	assert_int(_world.get_block_world(8, 11, 8)).is_equal(BlockTable.PLANKS)
+
+
+func test_a_torch_is_not_placed_in_water() -> void:
+	_world.set_block_world(8, 11, 8, BlockTable.WATER)
+
+	assert_bool(BlockEditor.place_block(_manager, _hit_top(), BlockTable.TORCH, FEET_FAR_AWAY)).is_false()
+	assert_int(_world.get_block_world(8, 11, 8)).is_equal(BlockTable.WATER)
+
+
+func test_water_is_placed_even_where_the_player_stands() -> void:
+	var feet_on_top: Vector3 = Vector3(8.5, 11.0, 8.5)
+
+	assert_bool(BlockEditor.place_block(_manager, _hit_top(), BlockTable.WATER, feet_on_top)).is_true()
+	assert_int(_world.get_block_world(8, 11, 8)).is_equal(BlockTable.WATER)

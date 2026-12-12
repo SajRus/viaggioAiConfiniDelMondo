@@ -30,3 +30,18 @@ func test_triangles_keep_the_mesh_vertex_order() -> void:
 
 	for position: int in faces.size():
 		assert_vector(faces[position]).is_equal(surface.vertices[surface.indices[position]])
+
+
+func test_water_has_no_collision() -> void:
+	var chunk: ChunkData = ChunkData.new()
+	chunk.set_block(5, 10, 7, BlockTable.WATER)
+
+	assert_int(ChunkCollision.build_faces(_mesher.build_surfaces(chunk)).size()).is_equal(0)
+
+
+func test_the_lake_bottom_keeps_its_collision() -> void:
+	var chunk: ChunkData = ChunkData.new()
+	chunk.set_block(5, 10, 7, BlockTable.WATER)
+	chunk.set_block(5, 9, 7, BlockTable.SAND)
+
+	assert_int(ChunkCollision.build_faces(_mesher.build_surfaces(chunk)).size()).is_equal(36)

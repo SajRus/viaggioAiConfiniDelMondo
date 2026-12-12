@@ -216,6 +216,8 @@ static func display_name(item: int) -> String:
 			return "Staccionata"
 		BlockTable.BORDER_GEM_BLOCK:
 			return "Blocco della Gemma del Confine"
+		BlockTable.WATER:
+			return "Acqua"
 		WOODEN_PICKAXE:
 			return "Piccone di legno"
 		STONE_PICKAXE:
