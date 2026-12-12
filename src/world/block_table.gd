@@ -32,7 +32,9 @@ const TORCH_WEST: int = 22
 const FENCE: int = 23
 ## The block the Border Gem becomes once the journey is won (RF-37).
 const BORDER_GEM_BLOCK: int = 24
-const LAST_BLOCK: int = BORDER_GEM_BLOCK
+## Still water (RF-38): it does not flow.
+const WATER: int = 25
+const LAST_BLOCK: int = WATER
 
 ## Values of [member shape]: a cube, or one of the shapes the mesher draws.
 const SHAPE_CUBE: int = 0
@@ -64,6 +66,7 @@ const TILE_ALTAR: int = 18
 const TILE_GEM_RUBY: int = 19
 const TILE_TORCH: int = 36
 const TILE_BORDER_GEM_BLOCK: int = 39
+const TILE_WATER: int = 40
 
 const MAX_TYPES: int = 256
 
@@ -79,10 +82,12 @@ var shape: PackedByteArray = PackedByteArray()
 ## True when bodies bump into the block: every solid block but the torches,
 ## which the crosshair still selects.
 var collides: PackedByteArray = PackedByteArray()
+## True for water: drawn in a surface of its own, with true transparency.
+var liquid: PackedByteArray = PackedByteArray()
 
 
 func _init() -> void:
-	for table: PackedByteArray in [solid, transparent, occluding, tile_top, tile_side, tile_bottom, shape, collides]:
+	for table: PackedByteArray in [solid, transparent, occluding, tile_top, tile_side, tile_bottom, shape, collides, liquid]:
 		table.resize(MAX_TYPES)
 		table.fill(0)
 	_define(GRASS, TILE_GRASS_TOP, TILE_GRASS_SIDE, TILE_DIRT, false)
@@ -103,6 +108,9 @@ func _init() -> void:
 		_define_shaped(id, SHAPE_TORCH + id - TORCH, TILE_TORCH)
 	_define_shaped(FENCE, SHAPE_FENCE, TILE_PLANKS)
 	_define(BORDER_GEM_BLOCK, TILE_BORDER_GEM_BLOCK, TILE_BORDER_GEM_BLOCK, TILE_BORDER_GEM_BLOCK, false)
+	_define(WATER, TILE_WATER, TILE_WATER, TILE_WATER, true)
+	collides[WATER] = 0
+	liquid[WATER] = 1
 
 
 static func tile_uv_origin(tile: int) -> Vector2:

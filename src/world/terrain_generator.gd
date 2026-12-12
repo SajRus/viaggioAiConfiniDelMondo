@@ -7,7 +7,9 @@ extends RefCounted
 const VERSION_MVP: int = 1
 const VERSION_TREES: int = 2
 const VERSION_JOURNEY: int = 3
-const LATEST_VERSION: int = VERSION_JOURNEY
+## Version 4: lakes in the valleys (RF-39).
+const VERSION_LAKES: int = 4
+const LATEST_VERSION: int = VERSION_LAKES
 const DEFAULT_WORLD_SIZE: int = 256
 
 const BASE_HEIGHT: int = 30
@@ -18,6 +20,8 @@ const NOISE_OCTAVES: int = 4
 
 ## Columns this low are covered with sand instead of grass and dirt.
 const SAND_HEIGHT: int = 24
+## Valleys are water up to this height: their bottom and shore are sand.
+const WATER_LEVEL: int = SAND_HEIGHT
 ## Trees grow on a grid of cells: at most one tree per cell, never on its edge,
 ## so two trunks are at least 3 columns apart.
 const TREE_CELL: int = 6
@@ -90,6 +94,22 @@ func _noise_height(world_x: int, world_z: int) -> int:
 	return clampi(height, 1, ChunkData.SIZE_Y - 1)
 
 
+## Version 4: the columns of the shrines and the platforms have no water.
+func is_dry_column(world_x: int, world_z: int) -> bool:
+	for platform: Vector4i in _platforms:
+		if maxi(absi(world_x - platform.x), absi(world_z - platform.z)) <= platform.w:
+			return true
+	var reach: int = ROOM_HALF + 1
+	for index: int in shrine_gems.size():
+		var gem: Vector3i = shrine_gems[index]
+		if (
+			world_x >= gem.x - reach and world_x <= gem.x + reach + _stair_steps[index]
+			and world_z >= gem.z - reach and world_z <= gem.z + reach
+		):
+			return true
+	return false
+
+
 func is_sand_column(height: int) -> bool:
 	return version >= VERSION_TREES and height <= SAND_HEIGHT
 
@@ -112,6 +132,11 @@ func fill_chunk(chunk: ChunkData, chunk_x: int, chunk_z: int) -> void:
 				else:
 					blocks[index] = BlockTable.STONE
 				index += step_y
+			if version >= VERSION_LAKES and height < WATER_LEVEL:
+				if not is_dry_column(chunk_x * ChunkData.SIZE_X + x, chunk_z * ChunkData.SIZE_Z + z):
+					for y: int in range(height + 1, WATER_LEVEL + 1):
+						blocks[index] = BlockTable.WATER
+						index += step_y
 	if version >= VERSION_TREES:
 		_add_trees(chunk, chunk_x, chunk_z)
 	if version >= VERSION_JOURNEY:

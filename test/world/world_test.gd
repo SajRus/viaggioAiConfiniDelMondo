@@ -57,6 +57,29 @@ func test_spawn_point_stands_on_the_surface() -> void:
 	assert_vector(spawn).is_equal(Vector3(16.5, surface + 1.0, 16.5))
 
 
+func test_a_lake_in_the_middle_moves_the_spawn_point_to_the_nearest_dry_column() -> void:
+	await _load_world()
+	var data: WorldData = _world.data
+	for z: int in range(14, 19):
+		for x: int in range(14, 19):
+			if x == 18 and z == 16:
+				continue
+			data.set_block_world(x, data.surface_height(x, z) + 1, z, BlockTable.WATER)
+
+	var spawn: Vector3 = _world.spawn_point()
+
+	assert_vector(spawn).is_equal(Vector3(18.5, data.surface_height(18, 16) + 1.0, 16.5))
+
+
+func test_water_at_a_point_tints_the_view() -> void:
+	await _load_world()
+	var surface: int = _world.data.surface_height(5, 5)
+	_world.data.set_block_world(5, surface + 1, 5, BlockTable.WATER)
+
+	assert_bool(_world.is_water_at(Vector3(5.5, surface + 1.6, 5.5))).is_true()
+	assert_bool(_world.is_water_at(Vector3(5.5, surface + 2.1, 5.5))).is_false()
+
+
 func test_edits_are_rebuilt_by_the_end_of_the_frame() -> void:
 	await _load_world()
 	var surface: int = _world.data.surface_height(5, 5)

@@ -233,3 +233,66 @@ func test_meshing_job_matches_a_single_threaded_build() -> void:
 		assert_bool(job.surfaces[surface].vertices == expected[surface].vertices).is_true()
 		assert_bool(job.surfaces[surface].uvs == expected[surface].uvs).is_true()
 		assert_bool(job.surfaces[surface].indices == expected[surface].indices).is_true()
+
+
+func _water(chunk: ChunkData) -> ChunkSurfaceArrays:
+	return _mesher.build_surfaces(chunk)[ChunkMesher.SURFACE_WATER]
+
+
+func test_water_is_drawn_in_its_own_surface() -> void:
+	var chunk: ChunkData = _single_block_chunk(BlockTable.WATER)
+
+	assert_int(_water(chunk).face_count).is_equal(6)
+	assert_int(_opaque(chunk).face_count).is_equal(0)
+	assert_int(_transparent(chunk).face_count).is_equal(0)
+
+
+func test_two_water_blocks_share_no_face() -> void:
+	var positions: Array[Vector3i] = [Vector3i(5, 10, 7), Vector3i(6, 10, 7)]
+
+	assert_int(_water(_chunk_with(positions, BlockTable.WATER)).face_count).is_equal(10)
+
+
+func test_a_full_block_hides_the_water_but_water_hides_nothing() -> void:
+	var chunk: ChunkData = _single_block_chunk(BlockTable.WATER)
+	chunk.set_block(5, 9, 7, BlockTable.SAND)
+
+	assert_int(_water(chunk).face_count).is_equal(5)
+	assert_int(_opaque(chunk).face_count).is_equal(6)
+
+
+func test_water_and_glass_keep_the_faces_they_share() -> void:
+	var chunk: ChunkData = _single_block_chunk(BlockTable.WATER)
+	chunk.set_block(6, 10, 7, BlockTable.GLASS)
+
+	assert_int(_water(chunk).face_count).is_equal(6)
+	assert_int(_transparent(chunk).face_count).is_equal(6)
+
+
+func test_each_surface_gets_the_material_of_its_index() -> void:
+	var chunk: ChunkData = ChunkData.new()
+	chunk.set_block(1, 10, 1, BlockTable.STONE)
+	chunk.set_block(5, 10, 5, BlockTable.LEAVES)
+	chunk.set_block(9, 10, 9, BlockTable.WATER)
+	var blocks: StandardMaterial3D = StandardMaterial3D.new()
+	var water: StandardMaterial3D = StandardMaterial3D.new()
+	var materials: Array[Material] = [blocks, blocks, water]
+
+	var mesh: ArrayMesh = ChunkMesher.mesh_from_surfaces(_mesher.build_surfaces(chunk), materials)
+
+	assert_int(mesh.get_surface_count()).is_equal(3)
+	assert_object(mesh.surface_get_material(0)).is_same(blocks)
+	assert_object(mesh.surface_get_material(1)).is_same(blocks)
+	assert_object(mesh.surface_get_material(2)).is_same(water)
+
+
+func test_water_alone_gets_the_water_material() -> void:
+	var water: StandardMaterial3D = StandardMaterial3D.new()
+	var materials: Array[Material] = [StandardMaterial3D.new(), StandardMaterial3D.new(), water]
+
+	var mesh: ArrayMesh = ChunkMesher.mesh_from_surfaces(
+		_mesher.build_surfaces(_single_block_chunk(BlockTable.WATER)), materials
+	)
+
+	assert_int(mesh.get_surface_count()).is_equal(1)
+	assert_object(mesh.surface_get_material(0)).is_same(water)

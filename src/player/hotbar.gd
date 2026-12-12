@@ -4,10 +4,11 @@ extends RefCounted
 signal selection_changed(index: int)
 
 ## The creative blocks. Survival shows the first slots of the inventory instead.
+## The keys reach the tenth slot; water, the eleventh, is chosen with the wheel.
 const BLOCKS: PackedInt32Array = [
 	BlockTable.GRASS, BlockTable.DIRT, BlockTable.STONE, BlockTable.SAND,
 	BlockTable.LOG, BlockTable.LEAVES, BlockTable.PLANKS, BlockTable.GLASS,
-	BlockTable.TORCH, BlockTable.FENCE,
+	BlockTable.TORCH, BlockTable.FENCE, BlockTable.WATER,
 ]
 
 var selected_index: int = 0

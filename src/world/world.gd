@@ -12,6 +12,7 @@ const LAST_FRAME_PRIORITY: int = 100
 
 @export var chunks_per_side: int = 16
 @export var chunk_material: Material
+@export var water_material: Material
 
 var data: WorldData
 var manager: ChunkManager
@@ -77,10 +78,39 @@ func is_ready_to_play() -> bool:
 	return _phase == Phase.READY
 
 
-## Returns the feet position above the center of the world.
+## Returns the feet position above the center of the world, or above the dry
+## column nearest to it when the center is a lake.
 func spawn_point() -> Vector3:
-	var column: int = chunks_per_side * ChunkData.SIZE_X >> 1
-	return Vector3(column + 0.5, data.surface_height(column, column) + 1.0, column + 0.5)
+	var middle: int = chunks_per_side * ChunkData.SIZE_X >> 1
+	var column: Vector2i = dry_column_near(middle, middle)
+	return Vector3(column.x + 0.5, data.surface_height(column.x, column.y) + 1.0, column.y + 0.5)
+
+
+## The column nearest to [param x], [param z] whose top block is not water;
+## the column itself when there is none. Squares of growing radius are
+## searched until none can hold a nearer column.
+func dry_column_near(x: int, z: int) -> Vector2i:
+	var best: Vector2i = Vector2i(x, z)
+	var best_distance: int = -1
+	for radius: int in chunks_per_side * ChunkData.SIZE_X:
+		if best_distance >= 0 and radius * radius > best_distance:
+			break
+		for offset_z: int in range(-radius, radius + 1):
+			for offset_x: int in range(-radius, radius + 1):
+				if maxi(absi(offset_x), absi(offset_z)) != radius:
+					continue
+				var distance: int = offset_x * offset_x + offset_z * offset_z
+				if (best_distance < 0 or distance < best_distance) and _is_dry(x + offset_x, z + offset_z):
+					best = Vector2i(x + offset_x, z + offset_z)
+					best_distance = distance
+	return best
+
+
+## True when the cell holding [param point] is water: the camera there tints
+## the view.
+func is_water_at(point: Vector3) -> bool:
+	var cell: Vector3i = Vector3i(point.floor())
+	return BlockRegistry.liquid[data.get_block_world(cell.x, cell.y, cell.z)] != 0
 
 
 ## The arena block in the middle of the dragon's arena; worlds without one
@@ -96,6 +126,13 @@ func altar_position() -> Vector3i:
 
 func chunk_nodes() -> Array[ChunkNode]:
 	return _nodes
+
+
+func _is_dry(x: int, z: int) -> bool:
+	if not data.is_inside(x, 0, z):
+		return false
+	var top: int = data.surface_height(x, z)
+	return top >= 0 and BlockRegistry.liquid[data.get_block_world(x, top, z)] == 0
 
 
 func _generate_step() -> void:
@@ -137,7 +174,7 @@ func _mesh_step() -> void:
 
 
 func _add_chunk_node(index: int) -> void:
-	var node: ChunkNode = ChunkNode.new(chunk_material)
+	var node: ChunkNode = ChunkNode.new(chunk_material, water_material)
 	var coords: Vector2i = data.coords_of(index)
 	node.position = Vector3(coords.x * ChunkData.SIZE_X, 0.0, coords.y * ChunkData.SIZE_Z)
 	add_child(node)

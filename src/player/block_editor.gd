@@ -48,14 +48,16 @@ static func torch_for(manager: ChunkManager, hit: VoxelHit) -> int:
 	return BlockTable.AIR
 
 
-## Places on the hit face. A torch stands or leans as [method torch_for] says.
-## Refuses a block that would overlap the player; a torch does not collide, a
-## fence collides up to one and a half blocks.
+## Places on the hit face, in air or in water, which the block replaces. A
+## torch stands or leans as [method torch_for] says, never in water. Refuses a
+## block that would overlap the player; a torch does not collide, a fence
+## collides up to one and a half blocks.
 static func place_block(manager: ChunkManager, hit: VoxelHit, id: int, player_feet: Vector3) -> bool:
 	if hit == null or hit.normal == Vector3i.ZERO:
 		return false
 	var target: Vector3i = hit.block + hit.normal
-	if manager.get_block(target.x, target.y, target.z) != BlockTable.AIR:
+	var replaced: int = manager.get_block(target.x, target.y, target.z)
+	if replaced != BlockTable.AIR and (BlockRegistry.liquid[replaced] == 0 or id == BlockTable.TORCH):
 		return false
 	var placed: int = id
 	if id == BlockTable.TORCH:

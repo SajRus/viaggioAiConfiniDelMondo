@@ -238,6 +238,17 @@ Sul Mac, con il gioco avviato dal progetto e un mondo in sopravvivenza. Sajmir h
 - [x] Alla vittoria arrivano le 7 gemme, che si piazzano come blocchi e si rompono ridando la gemma (RF-37)
 - [x] Torce e staccionate nella hotbar creativa di 10 blocchi
 
+## PoC della sottofase 5e
+
+**Gate del PoC 8 approvato da Sajmir il 12 dicembre 2026.** Misure su Apple M1, build di debug dell'editor, finestra 1920 × 1080; tabelle e comandi nel README di `poc/poc8_water`.
+
+| PoC | Criterio | Esito |
+| --- | --- | --- |
+| PoC 8: l'acqua | Il mondo con i laghi si genera entro RNF-03 | 1,82 s, contro 1,77 s senza laghi; 1,81–1,91 s su 8 seed |
+| | Un chunk di lago si ricostruisce entro RNF-04 | Mediana 5,3 ms; nel mare di prova 6,7 ms |
+| | Guardando un lago grande a 1080p il frame resta sotto i 16,7 ms | Senza vsync: lago 6,5 ms di mediana; mare di prova 8,8 ms, 95° percentile 10,5 ms. Con vsync, 60 FPS |
+| | Acqua, vetro e foglie insieme non mostrano artefatti | Verificato da Sajmir sul Mac |
+
 ## Export macOS
 
 Il preset è in `export_presets.cfg`: binario universale, firma ad-hoc, senza notarizzazione. Esclude `tools/`, `test/`, `poc/`, `docs/` e `addons/`. Servono i template di export della 4.7 (Editor → Manage Export Templates → Download and Install). Per esportare l'architettura arm64 la 4.7 richiede l'importazione delle texture ETC2/ASTC, attiva in `project.godot`.

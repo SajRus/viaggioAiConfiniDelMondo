@@ -80,3 +80,20 @@ func test_transparent_blocks_can_be_targeted() -> void:
 
 func test_zero_direction_finds_nothing() -> void:
 	assert_object(_cast(Vector3(8.5, 10.5, 8.5), Vector3.ZERO)).is_null()
+
+
+func test_the_ray_crosses_water_to_the_bottom() -> void:
+	_world.set_block_world(8, 10, 7, BlockTable.WATER)
+	_world.set_block_world(8, 10, 6, BlockTable.WATER)
+	_world.set_block_world(8, 10, 5, BlockTable.SAND)
+
+	var hit: VoxelHit = _cast(Vector3(8.5, 10.5, 8.5), Vector3.FORWARD)
+
+	assert_vector(hit.block).is_equal(Vector3i(8, 10, 5))
+	assert_vector(hit.normal).is_equal(Vector3i(0, 0, 1))
+
+
+func test_a_ray_starting_in_water_is_not_a_hit() -> void:
+	_world.set_block_world(8, 10, 8, BlockTable.WATER)
+
+	assert_object(_cast(Vector3(8.5, 10.5, 8.5), Vector3.UP)).is_null()

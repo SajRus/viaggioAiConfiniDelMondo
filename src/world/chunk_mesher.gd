@@ -30,12 +30,17 @@ const CORNER_UVS: PackedVector2Array = [
 
 const SURFACE_OPAQUE: int = 0
 const SURFACE_TRANSPARENT: int = 1
+## Water, with true transparency and a material of its own.
+const SURFACE_WATER: int = 2
 
 # A visible face is recorded as one int: block index, transparency bit, face.
 # A shaped block is one entry with FACE_SHAPED and the variant of its shape.
 const ENTRY_FACE_MASK: int = 7
 const ENTRY_TRANSPARENT_BIT: int = 8
-const ENTRY_INDEX_SHIFT: int = 4
+const ENTRY_WATER_BIT: int = 16
+## The bits that pick the surface of a face.
+const ENTRY_SURFACE_MASK: int = ENTRY_TRANSPARENT_BIT | ENTRY_WATER_BIT
+const ENTRY_INDEX_SHIFT: int = 5
 const ENTRY_VARIANT_SHIFT: int = 24
 const FACE_SHAPED: int = 6
 
@@ -133,6 +138,7 @@ func scan_faces(chunk: ChunkData, first_y: int, end_y: int) -> PackedInt32Array:
 	var transparent: PackedByteArray = _table.transparent
 	var occluding: PackedByteArray = _table.occluding
 	var shape: PackedByteArray = _table.shape
+	var liquid: PackedByteArray = _table.liquid
 	var size_x: int = ChunkData.SIZE_X
 	var size_y: int = ChunkData.SIZE_Y
 	var size_z: int = ChunkData.SIZE_Z
@@ -174,7 +180,9 @@ func scan_faces(chunk: ChunkData, first_y: int, end_y: int) -> PackedInt32Array:
 					) != 0
 				):
 					continue
-				var entry: int = (index << ENTRY_INDEX_SHIFT) | (transparent[id] * ENTRY_TRANSPARENT_BIT)
+				var entry: int = (
+					(index << ENTRY_INDEX_SHIFT) | (transparent[id] * ENTRY_TRANSPARENT_BIT) | (liquid[id] * ENTRY_WATER_BIT)
+				)
 				var east: int = BlockTable.AIR
 				if x < max_x:
 					east = blocks[index + 1]
@@ -225,8 +233,8 @@ func scan_faces(chunk: ChunkData, first_y: int, end_y: int) -> PackedInt32Array:
 	return faces
 
 
-## Turns a face list from [method scan_faces] into the opaque and transparent
-## surfaces. The quads of shaped blocks come from [param shaped_parts], built by
+## Turns a face list from [method scan_faces] into the opaque, transparent and
+## water surfaces. The quads of shaped blocks come from [param shaped_parts], built by
 ## [method build_shaped] on parts of the same list, or are built here without them.
 func surfaces_from_faces(
 	chunk: ChunkData, faces: PackedInt32Array, shaped_parts: Array[ChunkSurfaceArrays] = []
@@ -237,6 +245,7 @@ func surfaces_from_faces(
 	var surfaces: Array[ChunkSurfaceArrays] = [
 		_surface_from_faces(faces, chunk.blocks, 0, []),
 		_surface_from_faces(faces, chunk.blocks, ENTRY_TRANSPARENT_BIT, parts),
+		_surface_from_faces(faces, chunk.blocks, ENTRY_SURFACE_MASK, []),
 	]
 	return surfaces
 
@@ -245,23 +254,29 @@ func build_mesh(chunk: ChunkData) -> ArrayMesh:
 	return mesh_from_surfaces(build_surfaces(chunk))
 
 
-static func mesh_from_surfaces(surfaces: Array[ChunkSurfaceArrays]) -> ArrayMesh:
+## The mesh of the non-empty [param surfaces], each with the material of the
+## same index in [param materials] when it is given.
+static func mesh_from_surfaces(surfaces: Array[ChunkSurfaceArrays], materials: Array[Material] = []) -> ArrayMesh:
 	var mesh: ArrayMesh = ArrayMesh.new()
-	for surface: ChunkSurfaceArrays in surfaces:
+	for index: int in surfaces.size():
+		var surface: ChunkSurfaceArrays = surfaces[index]
 		if surface.face_count + surface.shaped_quads > 0:
 			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface.to_mesh_arrays())
+			if index < materials.size():
+				mesh.surface_set_material(mesh.get_surface_count() - 1, materials[index])
 	return mesh
 
 
 ## Writes the faces of one surface into arrays sized once, instead of growing
-## them, then appends the quads of the shaped blocks. Only the cube faces count
-## for the collision: torches have none, fences get a taller box.
+## them, then appends the quads of the shaped blocks. [param kind] is the
+## surface bits of the faces taken. Only the cube faces of solid blocks count
+## for the collision: torches and water have none, fences get a taller box.
 func _surface_from_faces(
-	faces: PackedInt32Array, blocks: PackedByteArray, transparent_bit: int, shaped_parts: Array[ChunkSurfaceArrays]
+	faces: PackedInt32Array, blocks: PackedByteArray, kind: int, shaped_parts: Array[ChunkSurfaceArrays]
 ) -> ChunkSurfaceArrays:
 	var selected: PackedInt32Array = PackedInt32Array()
 	for entry: int in faces:
-		if entry & ENTRY_TRANSPARENT_BIT == transparent_bit and entry & ENTRY_FACE_MASK != FACE_SHAPED:
+		if entry & ENTRY_SURFACE_MASK == kind and entry & ENTRY_FACE_MASK != FACE_SHAPED:
 			selected.append(entry)
 	var count: int = selected.size()
 	var vertices: PackedVector3Array = PackedVector3Array()
@@ -297,7 +312,7 @@ func _surface_from_faces(
 	surface.uvs = uvs
 	surface.indices = _quad_indices(count + surface.shaped_quads)
 	surface.face_count = count
-	surface.collision_index_count = count * 6
+	surface.collision_index_count = 0 if kind & ENTRY_WATER_BIT else count * 6
 	return surface
 
 
