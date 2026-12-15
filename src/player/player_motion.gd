@@ -10,6 +10,10 @@ const FLY_SPEED: float = 10.0
 const FLY_CLIMB_SPEED: float = 6.0
 ## The feet rise no higher: 16 blocks above the highest block that can be placed.
 const FLY_CEILING: float = 80.0
+## Swimming (RF-41).
+const SWIM_SPEED: float = 3.0
+const SWIM_SINK_SPEED: float = 2.0
+const SWIM_RISE_SPEED: float = 4.0
 
 
 static func next_velocity(
@@ -21,6 +25,13 @@ static func next_velocity(
 	else:
 		vertical = maxf(vertical - GRAVITY * delta, -TERMINAL_SPEED)
 	return Vector3(direction.x * WALK_SPEED, vertical, direction.z * WALK_SPEED)
+
+
+## The velocity in water: slower than the walk, sinking unless
+## [param wants_rise]. The speed of a fall is lost at once.
+static func swim_velocity(direction: Vector3, wants_rise: bool) -> Vector3:
+	var vertical: float = SWIM_RISE_SPEED if wants_rise else -SWIM_SINK_SPEED
+	return Vector3(direction.x * SWIM_SPEED, vertical, direction.z * SWIM_SPEED)
 
 
 ## The velocity in flight: [param climb] is 1 to rise, -1 to sink and 0 to

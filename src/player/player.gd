@@ -15,6 +15,8 @@ const MAX_PITCH: float = 1.5
 const FIT_TOLERANCE: float = 0.05
 ## Horizontal push lost every second after a blow.
 const PUSH_DECAY: float = 18.0
+## Water that only touches the skin of the body does not count.
+const WATER_TOLERANCE: float = 0.01
 
 ## When false, [member wish_move] and [member wish_jump] are set from code.
 @export var human_controlled: bool = false
@@ -27,6 +29,9 @@ var wish_sink: bool = false
 ## Creative only: F starts and ends the flight.
 var can_fly: bool = false
 var flying: bool = false
+## The blocks to swim in; without a world there is no water.
+var blocks: WorldData = null
+var in_water: bool = false
 var yaw: float = 0.0
 var pitch: float = 0.0
 
@@ -34,6 +39,8 @@ var _airborne: bool = false
 var _peak_y: float = 0.0
 var _push: Vector3 = Vector3.ZERO
 var _lift: float = 0.0
+## The last step ended the swim: against a bank, the player can jump onto it.
+var _left_water: bool = false
 
 @onready var _head: Node3D = $Head
 
@@ -50,19 +57,37 @@ static func fits_at(world: WorldData, feet: Vector3) -> bool:
 	return feet.y >= 0.0 and GiantPlanner.solid_cells(world, box_at(feet, FIT_TOLERANCE)).is_empty()
 
 
+## True when a player at [param feet] touches water in [param world].
+static func touches_water(world: WorldData, feet: Vector3) -> bool:
+	var box: AABB = box_at(feet, WATER_TOLERANCE)
+	var low: Vector3i = Vector3i(box.position.floor())
+	var high: Vector3i = Vector3i(box.end.floor())
+	for y: int in range(low.y, high.y + 1):
+		for z: int in range(low.z, high.z + 1):
+			for x: int in range(low.x, high.x + 1):
+				if BlockRegistry.liquid[world.get_block_world(x, y, z)] != 0:
+					return true
+	return false
+
+
 func _physics_process(delta: float) -> void:
 	if human_controlled:
 		_read_keyboard()
 	if flying:
 		_fly()
 		return
-	velocity = PlayerMotion.next_velocity(velocity, _wish_direction(), is_on_floor(), wish_jump, delta)
+	if in_water:
+		velocity = PlayerMotion.swim_velocity(_wish_direction(), wish_jump)
+	else:
+		var can_jump: bool = is_on_floor() or (_left_water and wish_jump and is_on_wall())
+		velocity = PlayerMotion.next_velocity(velocity, _wish_direction(), can_jump, wish_jump, delta)
 	if _lift > 0.0:
 		velocity.y = _lift
 		_lift = 0.0
 	velocity += _push
 	_push = _push.move_toward(Vector3.ZERO, PUSH_DECAY * delta)
 	move_and_slide()
+	_update_water()
 	_track_fall()
 
 
@@ -89,6 +114,8 @@ func set_flying(on: bool) -> void:
 		return
 	flying = on
 	velocity = Vector3.ZERO
+	in_water = false
+	_left_water = false
 	# The height of a fall is measured from where the flight ends.
 	_airborne = false
 	flight_changed.emit(flying)
@@ -107,9 +134,21 @@ func teleport(feet: Vector3) -> void:
 	_push = Vector3.ZERO
 	_lift = 0.0
 	_airborne = false
+	in_water = false
+	_left_water = false
+
+
+func _update_water() -> void:
+	var was_in_water: bool = in_water
+	in_water = blocks != null and touches_water(blocks, global_position)
+	_left_water = was_in_water and not in_water
 
 
 func _track_fall() -> void:
+	if in_water:
+		# Water breaks the fall: its height is measured from where the swim ends.
+		_airborne = false
+		return
 	var y: float = global_position.y
 	if not is_on_floor():
 		_peak_y = maxf(_peak_y, y) if _airborne else y

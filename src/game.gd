@@ -118,6 +118,7 @@ func show_message(text: String) -> void:
 
 func _on_world_loaded() -> void:
 	_interaction.setup(_world.data, _world.manager)
+	_player.blocks = _world.data
 	_torches.find_torches(_world.data)
 	_world.manager.block_changed.connect(_torches.on_block_changed)
 	if is_survival():

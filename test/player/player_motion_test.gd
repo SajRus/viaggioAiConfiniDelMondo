@@ -51,3 +51,11 @@ func test_flight_rises_no_higher_than_the_ceiling() -> void:
 	assert_float(PlayerMotion.fly_velocity(Vector3.ZERO, 1, PlayerMotion.FLY_CEILING).y).is_equal(0.0)
 	assert_float(PlayerMotion.fly_velocity(Vector3.ZERO, -1, PlayerMotion.FLY_CEILING).y).is_less(0.0)
 	assert_float(PlayerMotion.FLY_CEILING).is_equal(ChunkData.SIZE_Y + 16.0)
+
+
+func test_swimming_is_slow_sinks_and_rises_with_the_jump() -> void:
+	var sinking: Vector3 = PlayerMotion.swim_velocity(Vector3.RIGHT, false)
+	var rising: Vector3 = PlayerMotion.swim_velocity(Vector3.ZERO, true)
+
+	assert_vector(sinking).is_equal(Vector3(3.0, -2.0, 0.0))
+	assert_vector(rising).is_equal(Vector3(0.0, 4.0, 0.0))
