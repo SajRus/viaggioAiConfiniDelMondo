@@ -30,6 +30,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	Engine.time_scale = 1.0
 	get_tree().paused = false
 	for path: String in [TEST_PATH, TEST_PATH + SaveSystem.TEMPORARY_SUFFIX]:
 		if FileAccess.file_exists(path):
@@ -254,6 +255,38 @@ func test_falling_into_a_lake_does_no_harm_and_one_swims_out_on_the_bank() -> vo
 			break
 
 	assert_bool(ashore).is_true()
+	assert_int(_health().points).is_equal(Health.MAX)
+
+
+func test_drowning_shows_the_air_bar_kills_and_respawn_fills_the_air() -> void:
+	var air: Air = _game.get("air")
+	var bar: Control = _game.get_node("Hud/Air")
+	var death: DeathScreen = _game.get_node("DeathLayer/Death")
+	assert_bool(bar.visible).is_false()
+	# A column of still water, deeper than the player is tall.
+	_player.human_controlled = false
+	var feet: Vector3i = Vector3i(_player.global_position.floor())
+	for y: int in range(feet.y, feet.y + 4):
+		_world.manager.set_block(feet.x, y, feet.z, BlockTable.WATER)
+	_player.teleport(Vector3(feet) + Vector3(0.5, 0.0, 0.5))
+	_health().restore(1)
+
+	Engine.time_scale = 4.0
+	var frames: int = 0
+	while air.is_full() and frames < 2000:
+		await get_tree().process_frame
+		frames += 1
+	assert_bool(bar.visible).is_true()
+	while not death.visible and frames < 20000:
+		await get_tree().process_frame
+		frames += 1
+	Engine.time_scale = 1.0
+
+	assert_int(air.points).is_equal(0)
+	assert_bool(death.visible).is_true()
+	death.respawn_requested.emit()
+	assert_int(air.points).is_equal(Air.MAX)
+	assert_bool(bar.visible).is_false()
 	assert_int(_health().points).is_equal(Health.MAX)
 
 

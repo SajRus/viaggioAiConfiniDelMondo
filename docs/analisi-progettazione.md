@@ -690,7 +690,7 @@ La 5e porta l'acqua nel mondo: laghi nelle valli dei mondi nuovi, un secchio per
 
 Solo in sopravvivenza.
 
-- L'aria vale 10 punti. Con la testa sott'acqua cala di 1 punto al secondo; a zero si perdono 2 punti salute al secondo, fino alla morte, poi si rinasce come per una caduta. Fuori dall'acqua l'aria torna piena in 2 secondi.
+- L'aria vale 10 punti. Con la testa sott'acqua cala di 1 punto al secondo; a zero si perdono 2 punti salute al secondo, i primi dopo un secondo intero senz'aria, fino alla morte, poi si rinasce come per una caduta. Fuori dall'acqua l'aria torna piena in 2 secondi.
 - Una barra d'aria compare sopra quelle di salute e fame solo quando l'aria non è piena.
 - L'aria non si salva: al caricamento è piena.
 
