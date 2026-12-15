@@ -681,7 +681,7 @@ La 5e porta l'acqua nel mondo: laghi nelle valli dei mondi nuovi, un secchio per
 
 ### Nuotare (RF-41)
 
-- Il giocatore è nell'acqua quando il suo corpo tocca un blocco d'acqua. Nell'acqua si muove a 3 blocchi al secondo invece di 5, affonda piano a 2 blocchi al secondo, e con Spazio risale a 4 blocchi al secondo. Fuori dall'acqua con Spazio premuto, al bordo, salta sulla riva.
+- Il giocatore è nell'acqua quando il suo corpo tocca un blocco d'acqua. Nell'acqua si muove a 3 blocchi al secondo invece di 5, affonda piano a 2 blocchi al secondo, e con Spazio risale a 4 blocchi al secondo. Appena fuori dall'acqua con Spazio premuto, contro il bordo, fa un salto normale: sale su una riva alta fino a un blocco sopra l'acqua.
 - Cadere nell'acqua non fa danno: la caduta si misura dal punto in cui si esce dall'acqua.
 - In volo, in creativa, l'acqua non cambia nulla.
 - I cinghiali e il portatore di mondi non nuotano, camminano sul fondo e non annegano.

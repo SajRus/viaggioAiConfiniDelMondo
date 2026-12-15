@@ -219,6 +219,44 @@ func test_a_long_fall_hurts_and_death_respawns_at_the_start() -> void:
 	assert_int(_inventory().count_of(BlockTable.SAND)).is_equal(3)
 
 
+## The cell of a lake whose neighbour at x + 1 is a bank one can climb.
+func _lake_edge() -> Vector3i:
+	var level: int = TerrainGenerator.WATER_LEVEL
+	var side: int = _world.chunks_per_side * ChunkData.SIZE_X
+	for z: int in side:
+		for x: int in range(2, side - 3):
+			if _world.data.get_block_world(x, level, z) != BlockTable.WATER:
+				continue
+			var bank_top: int = _world.data.surface_height(x + 1, z)
+			if _world.data.get_block_world(x + 1, level, z) != BlockTable.WATER and bank_top - level in [0, 1]:
+				return Vector3i(x, level, z)
+	return Vector3i(-1, -1, -1)
+
+
+func test_falling_into_a_lake_does_no_harm_and_one_swims_out_on_the_bank() -> void:
+	var edge: Vector3i = _lake_edge()
+	assert_int(edge.x).is_greater(0)
+	_player.human_controlled = false
+	_player.teleport(Vector3(edge) + Vector3(0.5, 20.0, 0.5))
+	for _tick: int in 120:
+		await get_tree().physics_frame
+	assert_bool(_player.in_water).is_true()
+	assert_int(_health().points).is_equal(Health.MAX)
+
+	_player.yaw = 0.0
+	_player.wish_move = Vector2.RIGHT
+	_player.wish_jump = true
+	var ashore: bool = false
+	for _tick: int in 120:
+		await get_tree().physics_frame
+		if _player.is_on_floor() and not _player.in_water:
+			ashore = true
+			break
+
+	assert_bool(ashore).is_true()
+	assert_int(_health().points).is_equal(Health.MAX)
+
+
 func test_the_arena_wakes_the_dragon_whose_dive_hurts_and_respawn_calms_it() -> void:
 	var arena: DragonArena = _game.get_node("DragonArena")
 	var center: Vector3i = _world.arena_center()
