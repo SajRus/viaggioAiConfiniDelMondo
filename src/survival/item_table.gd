@@ -22,6 +22,9 @@ const BOAR_MEAT: int = 268
 ## The bowl and the apple soup that tames a boar; they are not placed.
 const BOWL: int = 269
 const APPLE_SOUP: int = 270
+## The bucket (RF-40): it takes water up and pours it out. Neither stacks.
+const EMPTY_BUCKET: int = 271
+const WATER_BUCKET: int = 272
 const MAX_STACK: int = 64
 const APPLE_POINTS: int = 4
 const BOAR_MEAT_POINTS: int = 8
@@ -37,6 +40,8 @@ const TILE_APPLE: int = 34
 const TILE_BOAR_MEAT: int = 35
 const TILE_BOWL: int = 37
 const TILE_APPLE_SOUP: int = 38
+const TILE_EMPTY_BUCKET: int = 41
+const TILE_WATER_BUCKET: int = 42
 
 const HAND_FAST_SECONDS: float = 0.3
 const HAND_SOFT_SECONDS: float = 0.6
@@ -75,8 +80,15 @@ static func is_food(item: int) -> bool:
 	return item == APPLE or item == BOAR_MEAT
 
 
+static func is_bucket(item: int) -> bool:
+	return item == EMPTY_BUCKET or item == WATER_BUCKET
+
+
 static func is_known_item(item: int) -> bool:
-	return is_block(item) or is_tool_item(item) or is_gem(item) or is_food(item) or item == BOWL or item == APPLE_SOUP
+	return (
+		is_block(item) or is_tool_item(item) or is_gem(item) or is_food(item) or item == BOWL or item == APPLE_SOUP
+		or is_bucket(item)
+	)
 
 
 ## The hunger points a food gives back; 0 for anything else.
@@ -90,7 +102,7 @@ static func food_points(item: int) -> int:
 
 
 static func stack_limit(item: int) -> int:
-	return 1 if is_tool_item(item) else MAX_STACK
+	return 1 if is_tool_item(item) or is_bucket(item) else MAX_STACK
 
 
 ## What a broken block gives: grass gives dirt, a gem block its gem, every
@@ -161,6 +173,10 @@ static func icon_tile(item: int) -> int:
 		return TILE_BOWL
 	if item == APPLE_SOUP:
 		return TILE_APPLE_SOUP
+	if item == EMPTY_BUCKET:
+		return TILE_EMPTY_BUCKET
+	if item == WATER_BUCKET:
+		return TILE_WATER_BUCKET
 	return BlockRegistry.tile_side[item]
 
 
@@ -248,4 +264,8 @@ static func display_name(item: int) -> String:
 			return "Ciotola"
 		APPLE_SOUP:
 			return "Zuppa di mele"
+		EMPTY_BUCKET:
+			return "Secchio"
+		WATER_BUCKET:
+			return "Secchio d'acqua"
 	return ""

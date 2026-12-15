@@ -152,3 +152,17 @@ func test_changes_are_signalled() -> void:
 
 	assert_array(changes).is_equal([1] as Array[int])
 
+
+func test_change_item_turns_the_stack_of_a_slot_into_another_item() -> void:
+	var inventory: Inventory = Inventory.new()
+	inventory.add(ItemTable.EMPTY_BUCKET, 1)
+	var changes: Array[int] = []
+	inventory.changed.connect(func() -> void: changes.append(1))
+
+	inventory.change_item(0, ItemTable.WATER_BUCKET)
+	inventory.change_item(1, ItemTable.WATER_BUCKET)
+
+	assert_int(inventory.items[0]).is_equal(ItemTable.WATER_BUCKET)
+	assert_int(inventory.counts[0]).is_equal(1)
+	assert_int(inventory.items[1]).is_equal(ItemTable.NONE)
+	assert_array(changes).is_equal([1] as Array[int])

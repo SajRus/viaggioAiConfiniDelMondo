@@ -105,6 +105,25 @@ func test_placing_with_an_empty_slot_does_nothing() -> void:
 	assert_int(_world.data.get_block_world(cell.x, cell.y, cell.z)).is_equal(BlockTable.AIR)
 
 
+func test_a_crafted_bucket_takes_water_and_pours_it_back() -> void:
+	_inventory().add(BlockTable.PLANKS, 3)
+	var crafted: bool = false
+	for recipe: Recipe in Recipe.all():
+		if recipe.output_item == ItemTable.EMPTY_BUCKET:
+			crafted = recipe.craft(_inventory())
+	var cell: Vector3i = await _aim_at_wall()
+	_world.manager.set_block(cell.x, cell.y, cell.z, BlockTable.WATER)
+
+	assert_bool(crafted).is_true()
+	assert_bool(_interaction.place_target()).is_true()
+	assert_int(_world.data.get_block_world(cell.x, cell.y, cell.z)).is_equal(BlockTable.AIR)
+	assert_int(_inventory().count_of(ItemTable.WATER_BUCKET)).is_equal(1)
+
+	assert_bool(_interaction.place_target()).is_true()
+	assert_int(_world.data.get_block_world(cell.x, cell.y, cell.z)).is_equal(BlockTable.WATER)
+	assert_int(_inventory().count_of(ItemTable.EMPTY_BUCKET)).is_equal(1)
+
+
 func test_a_tool_cannot_be_placed() -> void:
 	_inventory().add(ItemTable.STONE_PICKAXE, 1)
 	await _aim_at_wall()

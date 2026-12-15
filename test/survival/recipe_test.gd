@@ -8,8 +8,8 @@ func _recipe(output: int) -> Recipe:
 	return null
 
 
-func test_there_are_eleven_recipes() -> void:
-	assert_int(Recipe.all().size()).is_equal(11)
+func test_there_are_twelve_recipes() -> void:
+	assert_int(Recipe.all().size()).is_equal(12)
 
 
 func test_the_recipes_of_the_5d_follow_the_design_table() -> void:
@@ -104,3 +104,26 @@ func test_result_must_fit_after_the_ingredients_are_used() -> void:
 
 func test_description_lists_ingredients_and_result() -> void:
 	assert_str(_recipe(ItemTable.STONE_PICKAXE).describe()).is_equal("Piccone di pietra: 2 assi e 3 pietra → 1")
+
+
+func test_three_planks_make_an_empty_bucket_after_the_other_recipes() -> void:
+	var recipes: Array[Recipe] = Recipe.all()
+	var inventory: Inventory = Inventory.new()
+	inventory.add(BlockTable.PLANKS, 4)
+
+	assert_str(recipes[11].describe()).is_equal("Secchio: 3 assi → 1")
+	assert_bool(recipes[11].craft(inventory)).is_true()
+
+	assert_int(inventory.count_of(ItemTable.EMPTY_BUCKET)).is_equal(1)
+	assert_int(inventory.count_of(BlockTable.PLANKS)).is_equal(1)
+
+
+func test_two_buckets_take_two_slots() -> void:
+	var inventory: Inventory = Inventory.new()
+	inventory.add(BlockTable.PLANKS, 6)
+
+	_recipe(ItemTable.EMPTY_BUCKET).craft(inventory)
+	_recipe(ItemTable.EMPTY_BUCKET).craft(inventory)
+
+	assert_int(inventory.count_of(ItemTable.EMPTY_BUCKET)).is_equal(2)
+	assert_array(inventory.counts.slice(0, 2)).is_equal(PackedInt32Array([1, 1]))

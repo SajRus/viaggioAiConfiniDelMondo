@@ -119,6 +119,13 @@ func take_one(slot: int) -> void:
 		changed.emit()
 
 
+## Turns what [param slot] holds into [param item], as filling a bucket does.
+func change_item(slot: int, item: int) -> void:
+	if counts[slot] > 0:
+		items[slot] = item
+		changed.emit()
+
+
 ## A click on a slot of the inventory screen: picks the stack up, or puts the
 ## held stack down, merging it with the same item or swapping it with another.
 func click(slot: int) -> void:

@@ -16,8 +16,8 @@ func _init(
 	output_count = result_count
 
 
-## The four recipes of RF-26, the two swords of RF-29 and the five recipes of
-## RF-33, in the order the inventory screen lists them.
+## The four recipes of RF-26, the two swords of RF-29, the five recipes of
+## RF-33 and the bucket of RF-40, in the order the inventory screen lists them.
 static func all() -> Array[Recipe]:
 	var recipes: Array[Recipe] = [
 		Recipe.new([BlockTable.LOG], [1], BlockTable.PLANKS, 4),
@@ -31,6 +31,7 @@ static func all() -> Array[Recipe]:
 		Recipe.new([BlockTable.LOG], [3], ItemTable.BOWL, 1),
 		Recipe.new([ItemTable.APPLE, ItemTable.BOWL], [2, 1], ItemTable.APPLE_SOUP, 1),
 		Recipe.new([BlockTable.PLANKS], [5], BlockTable.FENCE, 10),
+		Recipe.new([BlockTable.PLANKS], [3], ItemTable.EMPTY_BUCKET, 1),
 	]
 	return recipes
 

@@ -97,3 +97,13 @@ func test_a_ray_starting_in_water_is_not_a_hit() -> void:
 	_world.set_block_world(8, 10, 8, BlockTable.WATER)
 
 	assert_object(_cast(Vector3(8.5, 10.5, 8.5), Vector3.UP)).is_null()
+
+
+func test_a_ray_for_the_empty_bucket_hits_water() -> void:
+	_world.set_block_world(8, 10, 7, BlockTable.WATER)
+	_world.set_block_world(8, 10, 5, BlockTable.SAND)
+
+	var hit: VoxelHit = VoxelRaycast.cast_ray(_world, _table, Vector3(8.5, 10.5, 8.5), Vector3.FORWARD, REACH, true)
+
+	assert_vector(hit.block).is_equal(Vector3i(8, 10, 7))
+	assert_vector(hit.normal).is_equal(Vector3i(0, 0, 1))
