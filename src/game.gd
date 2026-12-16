@@ -7,6 +7,7 @@ const MESSAGE_SECONDS: float = 3.0
 var inventory: Inventory = null
 var health: Health = Health.new()
 var hunger: Hunger = Hunger.new()
+var air: Air = Air.new()
 var gifts: VictoryGifts = VictoryGifts.new()
 var altar: Altar = Altar.new()
 ## Survival only: counted while the game is not paused.
@@ -21,6 +22,7 @@ var _message_left: float = 0.0
 @onready var _hotbar_view: HotbarView = $Hud/Hotbar
 @onready var _health_view: StatBar = $Hud/Health
 @onready var _hunger_view: StatBar = $Hud/Hunger
+@onready var _air_view: StatBar = $Hud/Air
 @onready var _loading: Label = $Hud/Loading
 @onready var _message: Label = $Hud/Message
 @onready var _compass: Label = $Hud/Compass
@@ -71,6 +73,7 @@ func _process(delta: float) -> void:
 	if inventory != null:
 		_boars.blocked = _arena.dragon != null or _bearer.bearer != null
 		gifts.deliver(inventory)
+		air.update(delta, _underwater.visible, health)
 		hunger.update(delta, health)
 		health.update(delta, hunger.allows_regen())
 		play_seconds += delta
@@ -93,6 +96,8 @@ func _setup_survival() -> void:
 	_health_view.visible = true
 	_hunger_view.setup(hunger.changed, hunger.points, Hunger.MAX)
 	_hunger_view.visible = true
+	_air_view.setup(air.changed, air.points, Air.MAX)
+	air.changed.connect(_on_air_changed)
 	_inventory_view.setup(inventory)
 	_inventory_view.opened.connect(_set_pause_enabled.bind(false))
 	_inventory_view.closed.connect(_set_pause_enabled.bind(true))
@@ -160,6 +165,11 @@ func _on_player_landed(fall_height: float) -> void:
 	health.damage(Health.fall_damage(fall_height))
 
 
+## The bar shows only while some air is missing.
+func _on_air_changed(_points: int) -> void:
+	_air_view.visible = not air.is_full()
+
+
 func _on_altar_used(cell: Vector3i) -> void:
 	show_message(altar.offer(inventory, cell))
 
@@ -197,6 +207,7 @@ func _on_died() -> void:
 func _on_respawn_requested() -> void:
 	health.restore()
 	hunger.restore()
+	air.restore()
 	_arena.calm()
 	_bearer.calm()
 	_boars.calm()

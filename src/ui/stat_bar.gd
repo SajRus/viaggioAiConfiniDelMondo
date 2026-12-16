@@ -1,7 +1,7 @@
 class_name StatBar
 extends Control
 
-## A bar of points above the hotbar: health or hunger. Like every HUD control,
+## A bar of points above the hotbar: health, hunger or air. Like every HUD control,
 ## it ignores the mouse.
 
 const COLOR_BACK: Color = Color(0.0, 0.0, 0.0, 0.55)
