@@ -4,11 +4,13 @@ extends Node
 ## dragon over its arena, 30 s with the world-bearer chasing the player near the
 ## altar, then 30 s with eight wild boars charging the player in the middle of
 ## the world. Last, for the 5d, 30 s of night in a camp: torches and a pen of
-## fences around the player, with four tamed boars. The player stands still and
-## never dies; the camera follows the boss, the nearest boar, or turns round
-## the camp.
+## fences around the player, with four tamed boars. For the 5e, 30 s by day on
+## the shore of the largest lake, then 30 s with the head under water in its
+## deepest column. The player stands still and never dies; the camera follows
+## the boss, the nearest boar, or turns round the camp, over the lake or under
+## the water.
 
-enum Fight { DRAGON, GIANT, BOARS, CAMP, DONE }
+enum Fight { DRAGON, GIANT, BOARS, CAMP, LAKE, UNDERWATER, DONE }
 
 const GAME_SCENE: String = "res://src/game.tscn"
 const NO_VSYNC_ARGUMENT: String = "--no-vsync"
@@ -34,6 +36,13 @@ const CAMP_PET_OFFSETS: PackedVector3Array = [
 const CAMP_NIGHT_SECONDS: float = 900.0
 ## The camera turns round the camp once in the measure, from this high.
 const CAMP_ORBIT_HEIGHT: float = 1.5
+## Midday of the day cycle, for the lake.
+const LAKE_DAY_SECONDS: float = 390.0
+## The camera sweeps a ring of the lake surface this wide round its middle.
+const LAKE_ORBIT_RADIUS: float = 8.0
+## Under water the camera turns round a ring this wide, a little below the eye.
+const UNDERWATER_ORBIT_RADIUS: float = 6.0
+const UNDERWATER_LOOK_DOWN: float = 1.0
 const USEC_PER_SECOND: float = 1000000.0
 const USEC_PER_MILLISECOND: float = 1000.0
 # With vsync a frame lasting one and a half periods has missed a refresh.
@@ -50,6 +59,9 @@ var _boars: BoarSpawner
 var _day_night: DayNight
 var _torches: TorchLights
 var _camp: Vector3
+var _lake: Vector3
+var _camp_torches: Array[Vector3i] = []
+var _underwater: ColorRect
 var _fight: Fight = Fight.DRAGON
 var _running: bool = false
 var _warmup_left: int = WARMUP_FRAMES
@@ -85,6 +97,7 @@ func _ready() -> void:
 	_boars = _game.get_node("BoarSpawner")
 	_day_night = _game.get_node("DayNight")
 	_torches = _game.get_node("TorchLights")
+	_underwater = _game.get_node("Hud/Underwater")
 	_world.loaded.connect(_on_world_loaded)
 
 
@@ -130,6 +143,12 @@ func _aim_at_boss() -> bool:
 	elif _fight == Fight.CAMP:
 		var turn: float = TAU * (Time.get_ticks_usec() - _start_usec) / FIGHT_USEC
 		target = _camp + Vector3(cos(turn), 0.0, sin(turn)) * CAMP_TORCH_RADIUS + Vector3.UP * CAMP_ORBIT_HEIGHT
+	elif _fight == Fight.LAKE:
+		var sweep: float = TAU * (Time.get_ticks_usec() - _start_usec) / FIGHT_USEC
+		target = _lake + Vector3(cos(sweep), 0.0, sin(sweep)) * LAKE_ORBIT_RADIUS
+	elif _fight == Fight.UNDERWATER:
+		var spin: float = TAU * (Time.get_ticks_usec() - _start_usec) / FIGHT_USEC
+		target = _camera.global_position + Vector3(cos(spin) * UNDERWATER_ORBIT_RADIUS, -UNDERWATER_LOOK_DOWN, sin(spin) * UNDERWATER_ORBIT_RADIUS)
 	else:
 		return false
 	var eye: Vector3 = _camera.global_position
@@ -137,7 +156,8 @@ func _aim_at_boss() -> bool:
 	# look_at cannot turn to it.
 	if Vector2(target.x - eye.x, target.z - eye.z).length_squared() > 0.01:
 		_camera.look_at(target)
-	return true
+	# Under water only the frames with the head in the water count as in the field.
+	return _fight != Fight.UNDERWATER or _underwater.visible
 
 
 func _nearest_boar() -> Vector3:
@@ -159,6 +179,10 @@ func _finish_fight() -> void:
 			_report("Cinghiali")
 		Fight.CAMP:
 			_report("Accampamento di notte")
+		Fight.LAKE:
+			_report("Lago")
+		Fight.UNDERWATER:
+			_report("Sott'acqua")
 	_frames = PackedInt64Array()
 	_boss_frames = 0
 	_warmup_left = WARMUP_FRAMES
@@ -171,6 +195,12 @@ func _finish_fight() -> void:
 	elif _fight == Fight.BOARS:
 		_fight = Fight.CAMP
 		_start_camp()
+	elif _fight == Fight.CAMP:
+		_fight = Fight.LAKE
+		_start_lake()
+	elif _fight == Fight.LAKE:
+		_fight = Fight.UNDERWATER
+		_start_underwater()
 	else:
 		_fight = Fight.DONE
 		_running = false
@@ -216,7 +246,9 @@ func _start_camp() -> void:
 		var angle: float = TAU * index / CAMP_TORCHES
 		var x: int = floori(_camp.x + cos(angle) * CAMP_TORCH_RADIUS)
 		var z: int = floori(_camp.z + sin(angle) * CAMP_TORCH_RADIUS)
-		manager.set_block(x, _world.data.surface_height(x, z) + 1, z, BlockTable.TORCH)
+		var torch: Vector3i = Vector3i(x, _world.data.surface_height(x, z) + 1, z)
+		manager.set_block(torch.x, torch.y, torch.z, BlockTable.TORCH)
+		_camp_torches.append(torch)
 	var middle: Vector3i = Vector3i(_camp.floor())
 	for dz: int in range(-CAMP_PEN_HALF, CAMP_PEN_HALF + 1):
 		for dx: int in range(-CAMP_PEN_HALF, CAMP_PEN_HALF + 1):
@@ -231,6 +263,64 @@ func _start_camp() -> void:
 		var cell: Vector3 = _camp + offset
 		var feet: Vector3 = Vector3(cell.x, _world.data.surface_height(floori(cell.x), floori(cell.z)) + 1.0, cell.z)
 		_boars.restore_pet(feet, BoarBrain.Form.NIGHT if offset.x > 0.0 else BoarBrain.Form.DAY)
+
+
+## Leaves the camp without its torches, whose lights would stay on, and stands by day on the shore of the lake whose
+## chunk has the most water faces, walking out from its middle along +X.
+func _start_lake() -> void:
+	# No boar comes out, and the tamed ones stay frozen in the camp.
+	_boars.calm()
+	_boars.process_mode = Node.PROCESS_MODE_DISABLED
+	for torch: Vector3i in _camp_torches:
+		_world.manager.set_block(torch.x, torch.y, torch.z, BlockTable.AIR)
+	_world.manager.flush()
+	_day_night.cycle.seconds = LAKE_DAY_SECONDS
+	var nodes: Array[ChunkNode] = _world.chunk_nodes()
+	var lake_chunk: int = 0
+	for index: int in nodes.size():
+		if nodes[index].water_faces > nodes[lake_chunk].water_faces:
+			lake_chunk = index
+	var coords: Vector2i = _world.data.coords_of(lake_chunk)
+	_lake = Vector3(
+		coords.x * ChunkData.SIZE_X + (ChunkData.SIZE_X >> 1), TerrainGenerator.WATER_LEVEL + 1.0,
+		coords.y * ChunkData.SIZE_Z + (ChunkData.SIZE_Z >> 1),
+	)
+	var x: int = floori(_lake.x)
+	var z: int = floori(_lake.z)
+	var side: int = _world.chunks_per_side * ChunkData.SIZE_X
+	while x < side - 1 and _is_water(x, TerrainGenerator.WATER_LEVEL, z):
+		x += 1
+	_player.teleport(Vector3(x + 0.5, _world.data.surface_height(x, z) + 1.0, z + 0.5))
+	print("Lago: chunk %s con %d facce d'acqua; acqua in tutto il mondo: %d facce" % [
+		coords, nodes[lake_chunk].water_faces, _all_water_faces(nodes),
+	])
+
+
+## Stands on the bottom of the deepest column of the lake chunk.
+func _start_underwater() -> void:
+	var low_x: int = floori(_lake.x) - (ChunkData.SIZE_X >> 1)
+	var low_z: int = floori(_lake.z) - (ChunkData.SIZE_Z >> 1)
+	var deepest: Vector3i = Vector3i(floori(_lake.x), TerrainGenerator.WATER_LEVEL, floori(_lake.z))
+	for z: int in range(low_z, low_z + ChunkData.SIZE_Z):
+		for x: int in range(low_x, low_x + ChunkData.SIZE_X):
+			var y: int = TerrainGenerator.WATER_LEVEL
+			while y > 0 and _is_water(x, y - 1, z):
+				y -= 1
+			if _is_water(x, TerrainGenerator.WATER_LEVEL, z) and y < deepest.y:
+				deepest = Vector3i(x, y, z)
+	_player.teleport(Vector3(deepest.x + 0.5, deepest.y, deepest.z + 0.5))
+	print("Sott'acqua: fondo a y = %d, %d blocchi d'acqua sopra" % [deepest.y, TerrainGenerator.WATER_LEVEL + 1 - deepest.y])
+
+
+func _is_water(x: int, y: int, z: int) -> bool:
+	return _world.data.get_block_world(x, y, z) == BlockTable.WATER
+
+
+func _all_water_faces(nodes: Array[ChunkNode]) -> int:
+	var total: int = 0
+	for node: ChunkNode in nodes:
+		total += node.water_faces
+	return total
 
 
 func _report(fight_name: String) -> void:
