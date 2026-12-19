@@ -190,7 +190,7 @@ Con 8 cinghiali in campo un frame costa circa 5,4 ms, un terzo dei 16,7 ms di un
 
 ## Prestazioni della 5d
 
-Dalla 5d `tools/qa/fight_perf.tscn` misura, dopo i cinghiali, altri 30 secondi di notte in un accampamento al centro del mondo. Ci sono 24 torce su un anello di 9 blocchi intorno al giocatore, con le 16 più vicine accese, un recinto quadrato di staccionate a 5 blocchi e 4 cinghiali addomesticati dentro il recinto, due per forma. La telecamera fa un giro intorno all'accampamento. Il comando è lo stesso; ogni esecuzione aggiunge quattro righe a `user://fight_perf_log.csv`.
+Dalla 5d `tools/qa/fight_perf.tscn` misura, dopo i cinghiali, altri 30 secondi di notte in un accampamento al centro del mondo. Ci sono 24 torce su un anello di 9 blocchi intorno al giocatore, con le 16 più vicine accese, un recinto quadrato di staccionate a 5 blocchi e 4 cinghiali addomesticati dentro il recinto, due per forma. La telecamera fa un giro intorno all'accampamento. Il comando è lo stesso; ogni esecuzione aggiungeva quattro righe a `user://fight_perf_log.csv`; dalla 5e lo strumento misura anche il lago e ne aggiunge sei, vedi la sezione seguente.
 
 Criterio: 60 FPS a 1080p con 16 torce accese e 4 cinghiali addomesticati.
 
@@ -204,6 +204,21 @@ Apple M1, Metal, build di debug dell'editor, disegno a 1920 × 1080 in una fines
 | 1, senza vsync | Accampamento di notte | 89,3 | 11,20 ms | 14,59 ms | 22,30 ms | 0 |
 
 Nell'accampamento un frame costa circa 11 ms: anche l'1% più lento, 14,6 ms, resta sotto i 16,7 ms di un frame a 60 FPS. Rispetto agli 8 cinghiali selvatici costano circa 5 ms in più le 16 luci delle torce, come nel PoC 7, che ne aveva misurati 4. Il criterio dei 60 FPS a 1080p è rispettato. All'avvio macOS stampa una traccia della barra dei menu (`HIToolbox`, `SetMenuBarObscured`): non è un errore del gioco e non ferma la misura.
+
+## Prestazioni della 5e
+
+Dalla 5e `tools/qa/fight_perf.tscn` misura, dopo l'accampamento, altri 30 secondi di giorno sulla riva di un lago, poi 30 secondi sott'acqua. Le torce dell'accampamento vengono tolte e i cinghiali addomesticati restano fermi lì, lontani. Il lago è quello del chunk con più facce d'acqua, che nel seed 1234 è il chunk (12, 10), e il giocatore sta sulla riva a est del suo centro. La telecamera passa su un anello della superficie largo 8 blocchi intorno al centro. Sott'acqua il giocatore sta sul fondo della colonna più profonda dello stesso chunk, con 10 blocchi d'acqua sopra. La vista è tinta d'azzurro e la telecamera gira guardando un po' in basso. Lo strumento stampa il chunk scelto e la profondità. Per la fase sott'acqua conta come "in campo" solo un frame con la testa sott'acqua. Il comando è lo stesso; ogni esecuzione aggiunge sei righe a `user://fight_perf_log.csv`.
+
+Criterio: 60 FPS a 1080p guardando un lago.
+
+Da misurare sul Mac, senza vsync (`-- --no-vsync` in fondo al comando), poi con il vsync.
+
+| Esecuzione | Fase | FPS medio | Mediana | 1% più lento | Massimo | Frame saltati |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1, senza vsync | Lago | | | | | |
+| 1, senza vsync | Sott'acqua | | | | | |
+| 2, con vsync | Lago | | | | | |
+| 2, con vsync | Sott'acqua | | | | | |
 
 ## Playtest della sottofase 5c
 
