@@ -211,14 +211,24 @@ Dalla 5e `tools/qa/fight_perf.tscn` misura, dopo l'accampamento, altri 30 second
 
 Criterio: 60 FPS a 1080p guardando un lago.
 
-Da misurare sul Mac, senza vsync (`-- --no-vsync` in fondo al comando), poi con il vsync.
+Apple M1, Metal, build di debug dell'editor, disegno a 1920 × 1080 in una finestra di 2880 × 1800, 19 dicembre 2026: prima senza vsync (`-- --no-vsync` in fondo al comando), poi con il vsync. Nella fase sott'acqua la testa era sott'acqua in tutti i frame misurati.
 
 | Esecuzione | Fase | FPS medio | Mediana | 1% più lento | Massimo | Frame saltati |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1, senza vsync | Lago | | | | | |
-| 1, senza vsync | Sott'acqua | | | | | |
-| 2, con vsync | Lago | | | | | |
-| 2, con vsync | Sott'acqua | | | | | |
+| 1, senza vsync | Drago | 201,4 | 4,71 ms | 8,07 ms | 38,25 ms | 4 |
+| 1, senza vsync | Portatore di mondi | 130,6 | 7,68 ms | 9,53 ms | 13,41 ms | 0 |
+| 1, senza vsync | 8 cinghiali | 176,9 | 5,64 ms | 9,39 ms | 12,55 ms | 0 |
+| 1, senza vsync | Accampamento di notte | 91,9 | 10,90 ms | 13,11 ms | 14,37 ms | 0 |
+| 1, senza vsync | Lago | 99,1 | 10,07 ms | 11,84 ms | 13,08 ms | 0 |
+| 1, senza vsync | Sott'acqua | 112,5 | 8,89 ms | 10,91 ms | 16,25 ms | 0 |
+| 2, con vsync | Drago | 58,0 | 16,67 ms | 18,19 ms | 1011,48 ms | 4 |
+| 2, con vsync | Portatore di mondi | 60,0 | 16,65 ms | 17,52 ms | 18,52 ms | 0 |
+| 2, con vsync | 8 cinghiali | 60,0 | 16,65 ms | 18,17 ms | 21,19 ms | 0 |
+| 2, con vsync | Accampamento di notte | 60,0 | 16,66 ms | 17,95 ms | 23,09 ms | 0 |
+| 2, con vsync | Lago | 60,0 | 16,67 ms | 17,89 ms | 18,45 ms | 0 |
+| 2, con vsync | Sott'acqua | 60,0 | 16,67 ms | 17,67 ms | 20,22 ms | 0 |
+
+Guardando il lago un frame costa circa 10 ms, e anche l'1% più lento, 11,8 ms, resta sotto i 16,7 ms di un frame a 60 FPS; sott'acqua costa meno, 8,9 ms. Il lago costa circa 3,5 ms più dei 6,5 ms del PoC 8, che misurava un mondo senza cinghiali, boss e accampamento: qui i 4 cinghiali addomesticati restano nella scena, fermi nell'accampamento. Con il vsync il lago e la vista sott'acqua restano a 60 FPS senza frame saltati. Il criterio dei 60 FPS a 1080p è rispettato. Le fasi delle sottofasi precedenti danno valori vicini a quelli del 7 dicembre. Con il vsync il drago ha un frame di 1,01 s e 4 frame saltati: un'interruzione isolata, di cui lo strumento non registra il momento; nelle altre fasi nessun frame supera i 23 ms.
 
 ## Playtest della sottofase 5c
 
