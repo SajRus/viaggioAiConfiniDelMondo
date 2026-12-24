@@ -276,17 +276,19 @@ Sul Mac, con il gioco avviato dal progetto e un mondo in sopravvivenza. Sajmir h
 
 ## Playtest della sottofase 5e
 
-Sul Mac, con il gioco avviato dal progetto: un mondo nuovo in sopravvivenza, poi uno in creativa. Da spuntare dopo il playtest.
+**Gate 5e approvato da Sajmir il 24 dicembre 2026.**
 
-- [ ] Nel mondo nuovo c'è un lago con il fondo e la riva di sabbia; attraverso l'acqua si vede il fondo, e con la testa sott'acqua la vista si tinge d'azzurro (RF-38, RF-39)
-- [ ] Un blocco rotto accanto all'acqua lascia un buco asciutto: l'acqua non scorre (RF-38)
-- [ ] Il secchio si fabbrica con 3 assi, raccoglie l'acqua e la versa; il secchio vuoto non rompe l'acqua (RF-40)
-- [ ] Nell'acqua si nuota più piano, si affonda piano e con Spazio si risale; tenendo premuti Spazio e avanti si esce sulla riva senza incastrarsi (RF-41)
-- [ ] Un tuffo nel lago dall'alto non fa danno (RF-41)
-- [ ] Sott'acqua compare la barra dell'aria; dopo 10 secondi si perde salute fino alla morte, si rinasce e l'aria è piena; riemergendo la barra torna piena e sparisce (RF-42)
-- [ ] Dopo il salvataggio e il ricaricamento l'acqua versata e i secchi nell'inventario ci sono ancora
-- [ ] In creativa l'acqua è l'undicesima casella della hotbar, scelta con la rotella; in volo l'acqua non cambia nulla e non c'è la barra dell'aria
-- [ ] Un mondo salvato prima della 5e si apre uguale, senza laghi nuovi
+Sul Mac, con il gioco avviato dal progetto: un mondo nuovo in sopravvivenza, poi uno in creativa. Sajmir ha riportato il 24 dicembre 2026 che funziona tutto.
+
+- [x] Nel mondo nuovo c'è un lago con il fondo e la riva di sabbia; attraverso l'acqua si vede il fondo, e con la testa sott'acqua la vista si tinge d'azzurro (RF-38, RF-39)
+- [x] Un blocco rotto accanto all'acqua lascia un buco asciutto: l'acqua non scorre (RF-38)
+- [x] Il secchio si fabbrica con 3 assi, raccoglie l'acqua e la versa; il secchio vuoto non rompe l'acqua (RF-40)
+- [x] Nell'acqua si nuota più piano, si affonda piano e con Spazio si risale; tenendo premuti Spazio e avanti si esce sulla riva senza incastrarsi (RF-41)
+- [x] Un tuffo nel lago dall'alto non fa danno (RF-41)
+- [x] Sott'acqua compare la barra dell'aria; dopo 10 secondi si perde salute fino alla morte, si rinasce e l'aria è piena; riemergendo la barra torna piena e sparisce (RF-42)
+- [x] Dopo il salvataggio e il ricaricamento l'acqua versata e i secchi nell'inventario ci sono ancora
+- [x] In creativa l'acqua è l'undicesima casella della hotbar, scelta con la rotella; in volo l'acqua non cambia nulla e non c'è la barra dell'aria
+- [x] Un mondo salvato prima della 5e si apre uguale, senza laghi nuovi
 
 ## Export macOS
 
