@@ -274,6 +274,22 @@ Sul Mac, con il gioco avviato dal progetto e un mondo in sopravvivenza. Sajmir h
 | | Guardando un lago grande a 1080p il frame resta sotto i 16,7 ms | Senza vsync: lago 6,5 ms di mediana; mare di prova 8,8 ms, 95° percentile 10,5 ms. Con vsync, 60 FPS |
 | | Acqua, vetro e foglie insieme non mostrano artefatti | Verificato da Sajmir sul Mac |
 
+## Playtest della sottofase 5e
+
+**Gate 5e approvato da Sajmir il 24 dicembre 2026.**
+
+Sul Mac, con il gioco avviato dal progetto: un mondo nuovo in sopravvivenza, poi uno in creativa. Sajmir ha riportato il 24 dicembre 2026 che funziona tutto.
+
+- [x] Nel mondo nuovo c'è un lago con il fondo e la riva di sabbia; attraverso l'acqua si vede il fondo, e con la testa sott'acqua la vista si tinge d'azzurro (RF-38, RF-39)
+- [x] Un blocco rotto accanto all'acqua lascia un buco asciutto: l'acqua non scorre (RF-38)
+- [x] Il secchio si fabbrica con 3 assi, raccoglie l'acqua e la versa; il secchio vuoto non rompe l'acqua (RF-40)
+- [x] Nell'acqua si nuota più piano, si affonda piano e con Spazio si risale; tenendo premuti Spazio e avanti si esce sulla riva senza incastrarsi (RF-41)
+- [x] Un tuffo nel lago dall'alto non fa danno (RF-41)
+- [x] Sott'acqua compare la barra dell'aria; dopo 10 secondi si perde salute fino alla morte, si rinasce e l'aria è piena; riemergendo la barra torna piena e sparisce (RF-42)
+- [x] Dopo il salvataggio e il ricaricamento l'acqua versata e i secchi nell'inventario ci sono ancora
+- [x] In creativa l'acqua è l'undicesima casella della hotbar, scelta con la rotella; in volo l'acqua non cambia nulla e non c'è la barra dell'aria
+- [x] Un mondo salvato prima della 5e si apre uguale, senza laghi nuovi
+
 ## Export macOS
 
 Il preset è in `export_presets.cfg`: binario universale, firma ad-hoc, senza notarizzazione. Esclude `tools/`, `test/`, `poc/`, `docs/` e `addons/`. Servono i template di export della 4.7 (Editor → Manage Export Templates → Download and Install). Per esportare l'architettura arm64 la 4.7 richiede l'importazione delle texture ETC2/ASTC, attiva in `project.godot`.

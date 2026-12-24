@@ -2,7 +2,7 @@
 
 Versione del 1° dicembre 2026 · fonte di verità del progetto
 
-L'MVP ha chiuso il gate 4 il 15 novembre 2026 e la sottofase 5a il gate 5a il 21 novembre 2026. La sottofase 5b, il viaggio verso il finale, ha chiuso il gate 5b il 30 novembre 2026. La sottofase 5c, fame, notte e nemici, ha superato il gate di analisi il 1° dicembre 2026 e ha chiuso il gate 5c il 3 dicembre 2026. La sottofase 5d, costruire e addomesticare, ha chiuso il gate 5d il 7 dicembre 2026. Il volo in creativa (RF-10) ha chiuso il suo gate l'11 dicembre 2026.
+L'MVP ha chiuso il gate 4 il 15 novembre 2026 e la sottofase 5a il gate 5a il 21 novembre 2026. La sottofase 5b, il viaggio verso il finale, ha chiuso il gate 5b il 30 novembre 2026. La sottofase 5c, fame, notte e nemici, ha superato il gate di analisi il 1° dicembre 2026 e ha chiuso il gate 5c il 3 dicembre 2026. La sottofase 5d, costruire e addomesticare, ha chiuso il gate 5d il 7 dicembre 2026. Il volo in creativa (RF-10) ha chiuso il suo gate l'11 dicembre 2026. La sottofase 5e, l'acqua, ha chiuso il gate 5e il 24 dicembre 2026.
 
 ## Visione e scope
 
@@ -730,6 +730,8 @@ Se il PoC fallisce cambia il design: per esempio un'acqua opaca, o laghi più pi
 - Misura delle prestazioni guardando un lago: 60 FPS a 1080p.
 - Playtest sul Mac: trovare un lago, nuotare, restare sott'acqua fino a perdere salute, raccogliere e versare l'acqua, salvare e ricaricare.
 - Gate di analisi della 5e, poi gate del PoC 8, poi gate 5e: RF-38–42 completi, test verdi, playtest superato.
+
+**Gate 5e approvato da Sajmir il 24 dicembre 2026.** RF-38, RF-39, RF-40, RF-41 e RF-42 sono completi, con 570 test verdi. Guardando un lago un frame mediano costa 10,1 ms a 1080p, e sott'acqua 8,9 ms. Il playtest e le misure sono in [validazione.md](validazione.md).
 
 ### Decisioni di Sajmir
 
