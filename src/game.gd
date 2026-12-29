@@ -24,6 +24,7 @@ var _message_left: float = 0.0
 @onready var _hunger_view: StatBar = $Hud/Hunger
 @onready var _air_view: StatBar = $Hud/Air
 @onready var _loading: Label = $Hud/Loading
+@onready var _loading_screen: Control = $Hud/LoadingScreen
 @onready var _message: Label = $Hud/Message
 @onready var _compass: Label = $Hud/Compass
 @onready var _underwater: ColorRect = $Hud/Underwater
@@ -143,6 +144,7 @@ func _on_world_loaded() -> void:
 	_player.process_mode = Node.PROCESS_MODE_INHERIT
 	_player.human_controlled = true
 	_loading.visible = false
+	_loading_screen.visible = false
 	_pause.enabled = true
 	_inventory_view.enabled = is_survival()
 	# An older save is rewritten at once, while the world it describes is still

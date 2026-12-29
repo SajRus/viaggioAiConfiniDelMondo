@@ -15,6 +15,7 @@
 [ext_resource type="Script" path="res://src/world/day_night.gd" id="13_day_night"]
 [ext_resource type="Script" path="res://src/survival/boar_spawner.gd" id="14_boars"]
 [ext_resource type="Script" path="res://src/world/torch_lights.gd" id="15_torches"]
+[ext_resource type="Texture2D" path="res://assets/sfondo_iniziale.jpg" id="16_splash"]
 
 [sub_resource type="StandardMaterial3D" id="Material_atlas"]
 transparency = 2
@@ -165,17 +166,42 @@ script = ExtResource("7_stat_bar")
 title = "Aria"
 fill_color = Color(0.2, 0.6, 0.9, 0.95)
 
+[node name="LoadingScreen" type="ColorRect" parent="Hud"]
+mouse_filter = 2
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Splash" type="TextureRect" parent="Hud/LoadingScreen"]
+texture_filter = 2
+mouse_filter = 2
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -64.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("16_splash")
+expand_mode = 1
+stretch_mode = 5
+
 [node name="Loading" type="Label" parent="Hud"]
 mouse_filter = 2
-anchors_preset = 8
+anchors_preset = 7
 anchor_left = 0.5
-anchor_top = 0.5
+anchor_top = 1.0
 anchor_right = 0.5
-anchor_bottom = 0.5
+anchor_bottom = 1.0
 offset_left = -200.0
-offset_top = -40.0
+offset_top = -52.0
 offset_right = 200.0
-offset_bottom = -10.0
+offset_bottom = -22.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_font_sizes/font_size = 20
 horizontal_alignment = 1
 
 [node name="Compass" type="Label" parent="Hud"]

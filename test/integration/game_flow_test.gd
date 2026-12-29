@@ -34,6 +34,15 @@ func after_test() -> void:
 	SaveSystem.save_path = SaveSystem.DEFAULT_SAVE_PATH
 
 
+func test_the_loading_screen_shows_the_title_image_and_goes_away() -> void:
+	var game: Node = _runner.scene()
+	var splash: TextureRect = game.get_node("Hud/LoadingScreen/Splash")
+
+	assert_str(splash.texture.resource_path).is_equal("res://assets/sfondo_iniziale.jpg")
+	assert_bool((game.get_node("Hud/LoadingScreen") as Control).visible).is_false()
+	assert_bool((game.get_node("Hud/Loading") as Control).visible).is_false()
+
+
 func _settle() -> void:
 	for _tick: int in 45:
 		await get_tree().physics_frame
