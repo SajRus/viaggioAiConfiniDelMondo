@@ -292,11 +292,11 @@ Sul Mac, con il gioco avviato dal progetto: un mondo nuovo in sopravvivenza, poi
 
 ## Export macOS
 
-Il preset è in `export_presets.cfg`: versione 1.0.0, binario universale, firma ad-hoc, senza notarizzazione. L'icona dell'app è `assets/app_icon.png`, 1024 × 1024, ricavata da `assets/icon.png` di Sajmir con 20 pixel di nero sopra e sotto. Il preset esclude `tools/`, `test/`, `poc/`, `docs/`, `addons/` e l'originale dell'icona. Servono i template di export della 4.7 (Editor → Manage Export Templates → Download and Install). Per esportare l'architettura arm64 la 4.7 richiede l'importazione delle texture ETC2/ASTC, attiva in `project.godot`.
+Il preset è in `export_presets.cfg`: versione 1.0.0, binario universale, firma ad-hoc, senza notarizzazione. L'icona dell'app è `assets/app_icon.png`, 1024 × 1024, ricavata da `assets/icon.png` di Sajmir con 20 pixel di nero sopra e sotto. Il preset esclude `tools/`, `test/`, `poc/`, `docs/`, `addons/`, l'originale dell'icona e le foto `assets/photo_*`, che non fanno parte del gioco. Servono i template di export della 4.7 (Editor → Manage Export Templates → Download and Install). Per esportare l'architettura arm64 la 4.7 richiede l'importazione delle texture ETC2/ASTC, attiva in `project.godot`.
 
 ```sh
 "$GODOT_BIN" --headless --path . --export-release "macOS" "build/macos/Viaggio ai confini del mondo.app"
 open "build/macos/Viaggio ai confini del mondo.app"
 ```
 
-La build 1.0.0, esportata il 29 dicembre 2026, pesa 195 MB e si avvia senza errori. Non è notarizzata: su un altro Mac si apre la prima volta con clic destro → Apri. Gli strumenti di `tools/qa/` non sono inclusi, quindi la misura delle prestazioni resta sulla build dell'editor.
+La build 1.0.0, esportata il 29 dicembre 2026, pesa 194 MB e si avvia senza errori. Non è notarizzata: su un altro Mac si apre la prima volta con clic destro → Apri. Gli strumenti di `tools/qa/` non sono inclusi, quindi la misura delle prestazioni resta sulla build dell'editor.
