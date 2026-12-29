@@ -207,7 +207,7 @@ Questa garanzia copre gli aggiornamenti del gioco, non la cancellazione della ca
 
 ### Thread
 
-La generazione avviene sul main thread dietro una schermata di caricamento, distribuita su più frame. Quando una modifica tocca più chunk, il loro meshing gira in parallelo sul WorkerThreadPool di Godot e il main thread lo attende nello stesso frame; mesh e collisione si creano poi sul main thread. La validazione ha mostrato che, dopo qualche minuto di carico, il Mac scende di frequenza e la sola ricostruzione sul main thread superava RNF-04.
+La generazione avviene sul main thread dietro una schermata di caricamento, distribuita su più frame. La schermata mostra l'immagine con il nome del gioco, `assets/sfondo_iniziale.jpg`, su fondo nero, con l'avanzamento in basso. Quando una modifica tocca più chunk, il loro meshing gira in parallelo sul WorkerThreadPool di Godot e il main thread lo attende nello stesso frame; mesh e collisione si creano poi sul main thread. La validazione ha mostrato che, dopo qualche minuto di carico, il Mac scende di frequenza e la sola ricostruzione sul main thread superava RNF-04.
 
 ## Progettazione della sottofase 5a: sopravvivenza
 
